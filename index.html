@@ -12,6 +12,7 @@ aside{width:350px;display:flex;flex-direction:column;gap:16px;height:var(--size)
 #join{margin:auto;padding:0 6px;font-size:13px;text-decoration:underline}
 #source{color:#16594f;background:#dcece4;font-size:13px;padding:0 9px}
 #source:not([hidden])~span{display:none!important}
+#board.reviewing::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:rgba(246,246,241,.19);-webkit-backdrop-filter:blur(.7px);backdrop-filter:blur(.7px)}
 </style>
 <header><span id="logo"></span><strong>Pair Chess</strong><span id="net">연결 중</span><button id="invite" class="primary" data-i="link">친구 초대</button></header>
 <main><div><div id="board" aria-label="공유 체스판"></div><footer><button hidden id="source"></button><span class="desktop">왼쪽 드래그로 이동 · 우클릭으로 칸 표시 · 우클릭 드래그로 화살표</span><span class="mobile">길게 눌러 칸 표시 · 그대로 끌어 화살표</span><button id="flip" data-i="flip">판 뒤집기</button></footer></div>
@@ -3724,6 +3725,7 @@ function paint(){
  ink()
 }
 function render(){
+ board.classList.toggle('reviewing',at<last())
  const game=mode==='game',s=room().seats
  for(const id of ['practice','game','move','draw'])$(id).classList.toggle('active',[mode,draw?'draw':'move'].includes(id))
  $('seats').hidden=!game

@@ -3556,37 +3556,36 @@ function preview(g){
 // The host orders relative steps, including rapid key presses before a reply.
 function cursor(m){
  const r=state[m]
- return r.frames[r.cursor]?r.cursor:r.frames.length-1
+ return m==='practice'&&r.frames[r.cursor]?r.cursor:r.frames.length-1
 }
 function showReview(m,n){
- if(mode!==m){
-   mode=m
-   flip=mode==='game'&&room().seats.b===me
- }
+ if(mode!==m||m!=='practice')return
  if($('promote').open)$('promote').close()
  go(n)
 }
 function reviewAction(a){
- if(!['practice','game'].includes(a.mode))return
+ if(a.mode!=='practice')return
  const r=state[a.mode],end=r.frames.length-1
  if(a.id!==r.id||a.head!==r.frames[end].uid)return
  const target=a.delta===1||a.delta===-1?cursor(a.mode)+a.delta:a.target
  if(!Number.isInteger(target))return
  const n=Math.max(0,Math.min(end,target))
  r.cursor=n
- state.review=n===end?null:a.mode
  showReview(a.mode,n)
  const packet={type:'review',mode:a.mode,at:n,uid:r.frames[n].uid}
  for(const c of clients.values())if(c.open&&c.metadata?.review)c.send(packet)
 }
 function receive(packet){
  canPreview=!!packet.preview
- const old=room(),before=frame()?.uid,joining=!canReview
+ const old=room(),head=old.frames.at(-1).uid,before=frame()?.uid
  canReview=!!packet.review
  state=packet.state
- if(joining&&state.review)showReview(state.review,cursor(state.review))
- else if(at!==cursor(mode)||old.id!==room().id||before!==room().frames[cursor(mode)].uid){
-   at=cursor(mode);selection='';cancel()
+ // Only a new game position or reset ends a private review.
+ const changed=old.id!==room().id||head!==room().frames.at(-1).uid
+ const target=mode==='game'&&!changed?at:cursor(mode)
+ if(at!==target||before!==room().frames[target]?.uid){
+   at=target;selection='';cancel()
+   if($('promote').open)$('promote').close()
  }
  status(packet.count+'명 접속',true)
  render()
@@ -3605,8 +3604,7 @@ function processAction(a,id,c){
  if(!apply(a,id)){if(c)c.send({error:true});else toast('지금은 할 수 없는 동작이에요');return}
  if(a.type==='move'||a.type==='reset'){
    const r=state[a.mode]
-   r.cursor=r.frames.length-1
-   if(state.review===a.mode)state.review=null
+   if(a.mode==='practice')r.cursor=r.frames.length-1
    if(mode===a.mode){at=last();selection='';cancel()}
  }
  broadcast();render()
@@ -3653,10 +3651,10 @@ function connect(guest){
      if(p!==peer)return
      if(msg.type==='preview')return relayPreview(msg.id,msg.draft)
      if(msg.type==='review'){
+       if(msg.mode!=='practice')return
        const r=state[msg.mode]
        if(!r||r.frames[msg.at]?.uid!==msg.uid)return
        r.cursor=msg.at
-       state.review=msg.at===r.frames.length-1?null:msg.mode
        showReview(msg.mode,msg.at)
        return
      }
@@ -3734,7 +3732,7 @@ function render(){
    $(c).textContent=(c==='w'?'○ 백':'● 흑')+(mine?' · 나':s[c]?' · 참가 중':' 선택')
    $(c).classList.toggle('active',mine);$(c).disabled=!!s[c]&&!mine
  }
- $('status').textContent=at!==last()?'함께 복기 · '+at+' / '+last():!game?'자유 배치':room().result||(!s.w||!s.b?'참가 대기 중':side(at%2?'b':'w')+' 차례'+(frame().san?.endsWith('+')?' · 체크':''))
+ $('status').textContent=at!==last()?(game?'개인 복기 · ':'함께 복기 · ')+at+' / '+last():!game?'자유 배치':room().result||(!s.w||!s.b?'참가 대기 중':side(at%2?'b':'w')+' 차례'+(frame().san?.endsWith('+')?' · 체크':''))
  $('start').disabled=$('prev').disabled=!at;$('end').disabled=$('next').disabled=at===last()
  let html=''
  room().frames.slice(1).forEach((f,i)=>{
@@ -3751,6 +3749,7 @@ function render(){
 }
 function go(n){at=Math.max(0,Math.min(n,last()));cancel();selection='';render()}
 function navigate(action){
+ if(mode==='game')return go(action.target??(at+action.delta))
  if(ready&&!host&&!canReview)return toast('방장이 새로고침하면 함께 복기할 수 있어요')
  send('review',action)
 }

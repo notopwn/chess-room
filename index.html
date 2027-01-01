@@ -3535,7 +3535,7 @@ let peer,host=false,upstream,clients=new Map(),retry,deadline,ready=false
 function status(msg,ok=false){$('net').textContent=msg;$('net').className=ok?'ok':''}
 // Previews are transient and never enter the move record.
 const previews=new Map()
-let canPreview=false
+let canPreview=false,canReview=false
 function relayPreview(id,draft){
  if(draft!==null&&(!valid(draft?.from)||!valid(draft?.to)||!Number.isInteger(draft.color)||!colors[draft.color]))return
  if(id!==me){
@@ -3552,26 +3552,63 @@ function preview(g){
  if(host)relayPreview(me,draft)
  else if(canPreview&&upstream?.open)upstream.send({type:'preview',draft})
 }
+// The host orders relative steps, including rapid key presses before a reply.
+function cursor(m){
+ const r=state[m]
+ return r.frames[r.cursor]?r.cursor:r.frames.length-1
+}
+function showReview(m,n){
+ if(mode!==m){
+   mode=m
+   flip=mode==='game'&&room().seats.b===me
+ }
+ if($('promote').open)$('promote').close()
+ go(n)
+}
+function reviewAction(a){
+ if(!['practice','game'].includes(a.mode))return
+ const r=state[a.mode],end=r.frames.length-1
+ if(a.id!==r.id||a.head!==r.frames[end].uid)return
+ const target=a.delta===1||a.delta===-1?cursor(a.mode)+a.delta:a.target
+ if(!Number.isInteger(target))return
+ const n=Math.max(0,Math.min(end,target))
+ r.cursor=n
+ state.review=n===end?null:a.mode
+ showReview(a.mode,n)
+ const packet={type:'review',mode:a.mode,at:n,uid:r.frames[n].uid}
+ for(const c of clients.values())if(c.open&&c.metadata?.review)c.send(packet)
+}
 function receive(packet){
  canPreview=!!packet.preview
- const old=room(),follow=at===last(),before=frame()?.uid
+ const old=room(),before=frame()?.uid,joining=!canReview
+ canReview=!!packet.review
  state=packet.state
- if((follow&&old.frames.length!==room().frames.length)||old.id!==room().id||before!==frame()?.uid){at=last();selection='';cancel()}
+ if(joining&&state.review)showReview(state.review,cursor(state.review))
+ else if(at!==cursor(mode)||old.id!==room().id||before!==room().frames[cursor(mode)].uid){
+   at=cursor(mode);selection='';cancel()
+ }
  status(packet.count+'명 접속',true)
  render()
 }
-function broadcast(mover){
- const packet={state,count:clients.size+1,mover,preview:true}
+function broadcast(){
+ const packet={state,count:clients.size+1,review:true,preview:true}
  for(const c of clients.values())if(c.open)c.send(packet)
  if(ready)status(packet.count+'명 접속',true)
 }
 function processAction(a,id,c){
- const before=frame()?.uid,follow=at===last(),old=room().id
- if(!apply(a,id)){if(c)c.send({error:true});else toast('지금은 할 수 없는 동작이에요');return}
- if(old!==room().id||before!==frame()?.uid||(a.mode===mode&&a.type==='move'&&(follow||id===me))){
-   at=last();selection='';cancel()
+ if(a?.type==='review')return reviewAction(a)
+ if(a?.type==='move'&&['game','practice'].includes(a.mode)&&a.at!==cursor(a.mode)){
+   if(c)c.send({error:true})
+   return
  }
- broadcast(a.type==='move'&&a.mode==='practice'?id:null);render()
+ if(!apply(a,id)){if(c)c.send({error:true});else toast('지금은 할 수 없는 동작이에요');return}
+ if(a.type==='move'||a.type==='reset'){
+   const r=state[a.mode]
+   r.cursor=r.frames.length-1
+   if(state.review===a.mode)state.review=null
+   if(mode===a.mode){at=last();selection='';cancel()}
+ }
+ broadcast();render()
 }
 function send(type,extra={}){
  const a={type,mode,at,id:room().id,uid:frame().uid,head:room().frames.at(-1).uid,...extra}
@@ -3584,7 +3621,7 @@ function release(id){
 }
 function reconnect(){
  clearTimeout(deadline);clearTimeout(retry)
- ready=host=canPreview=false
+ ready=host=canReview=canPreview=false
  for(const x of previews.values())clearTimeout(x.timer)
  previews.clear();cancel()
  const old=peer;peer=null;old?.destroy();clients.clear()
@@ -3610,15 +3647,21 @@ function connect(guest){
      for(const k of ['w','b'])if(state.game.seats[k]!==me)state.game.seats[k]=null
      broadcast();render();return
    }
-   const c=upstream=p.connect(channel,{reliable:true,metadata:{id:me,preview:true}})
+   const c=upstream=p.connect(channel,{reliable:true,metadata:{id:me,preview:true,review:true}})
    c.on('data',msg=>{
      if(p!==peer)return
      if(msg.type==='preview')return relayPreview(msg.id,msg.draft)
+     if(msg.type==='review'){
+       const r=state[msg.mode]
+       if(!r||r.frames[msg.at]?.uid!==msg.uid)return
+       r.cursor=msg.at
+       state.review=msg.at===r.frames.length-1?null:msg.mode
+       showReview(msg.mode,msg.at)
+       return
+     }
      if(msg.error)return toast('지금은 할 수 없는 동작이에요')
      ready=true;clearTimeout(deadline)
-     const branch=mode==='practice'&&msg.mover===me
      receive(msg)
-     if(branch)go(last())
    })
    c.on('close',()=>{if(peer===p)reconnect()})
    c.on('error',()=>{if(peer===p)reconnect()})
@@ -3651,8 +3694,8 @@ function otherPositions(){return sharedFrames().filter(p=>p.uid!==frame().uid)}
 $('source').onclick=()=>{
  const p=otherPositions().at(-1)
  if(!p)return
- if(mode!==p.mode){mode=p.mode;flip=mode==='game'&&room().seats.b===me}
- go(p.at)
+ if(mode!==p.mode){mode=p.mode;flip=mode==='game'&&room().seats.b===me;go(cursor(mode))}
+ navigate({target:p.at})
 }
 function ink(){
  const g=gesture,others=otherPositions(),p=others.at(-1)
@@ -3689,7 +3732,7 @@ function render(){
    $(c).textContent=(c==='w'?'○ 백':'● 흑')+(mine?' · 나':s[c]?' · 참가 중':' 선택')
    $(c).classList.toggle('active',mine);$(c).disabled=!!s[c]&&!mine
  }
- $('status').textContent=at!==last()?'복기 중 · '+at+' / '+last():!game?'자유 배치':room().result||(!s.w||!s.b?'참가 대기 중':side(at%2?'b':'w')+' 차례'+(frame().san?.endsWith('+')?' · 체크':''))
+ $('status').textContent=at!==last()?'함께 복기 · '+at+' / '+last():!game?'자유 배치':room().result||(!s.w||!s.b?'참가 대기 중':side(at%2?'b':'w')+' 차례'+(frame().san?.endsWith('+')?' · 체크':''))
  $('start').disabled=$('prev').disabled=!at;$('end').disabled=$('next').disabled=at===last()
  let html=''
  room().frames.slice(1).forEach((f,i)=>{
@@ -3705,14 +3748,19 @@ function render(){
  paint()
 }
 function go(n){at=Math.max(0,Math.min(n,last()));cancel();selection='';render()}
-$('history').onclick=e=>{if(e.target.dataset.step)go(+e.target.dataset.step)}
-$('prev').onclick=()=>go(at-1);$('next').onclick=()=>go(at+1);$('start').onclick=()=>go(0);$('end').onclick=()=>go(last())
+function navigate(action){
+ if(ready&&!host&&!canReview)return toast('방장이 새로고침하면 함께 복기할 수 있어요')
+ send('review',action)
+}
+$('history').onclick=e=>{if(e.target.dataset.step)navigate({target:+e.target.dataset.step})}
+$('prev').onclick=()=>navigate({delta:-1});$('next').onclick=()=>navigate({delta:1})
+$('start').onclick=()=>navigate({target:0});$('end').onclick=()=>navigate({target:last()})
 window.onkeydown=e=>{if($('promote').open)return
  const cmd={ArrowLeft:'prev',ArrowRight:'next',ArrowUp:'start',ArrowDown:'end'}[e.key]
- if(cmd){e.preventDefault();$(cmd).click()}
+ if(cmd){e.preventDefault();$(cmd).onclick()}
 }
-for(const m of ['game','practice'])$(m).onclick=()=>{mode=m;draw=false;flip=m==='game'&&room().seats.b===me;go(last())}
-for(const c of ['w','b'])$(c).onclick=()=>{flip=c==='b'&&room().seats[c]!==me;go(last());send('seat',{c})}
+for(const m of ['game','practice'])$(m).onclick=()=>{mode=m;draw=false;flip=m==='game'&&room().seats.b===me;go(cursor(m))}
+for(const c of ['w','b'])$(c).onclick=()=>{flip=c==='b'&&room().seats[c]!==me;go(at);send('seat',{c})}
 $('flip').onclick=()=>{flip=!flip;go(at)}
 $('erase').onclick=()=>send('clear')
 $('reset').onclick=$('again').onclick=()=>{if(confirm('이 방의 '+(mode==='game'?'게임':'연습판')+' 기록과 표시를 지우고 처음부터 시작할까요?'))send('reset')}

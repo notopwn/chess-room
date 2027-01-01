@@ -3,16 +3,18 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6f1;color:#202e30;font:15px Arial,"Malgun Gothic",sans-serif;letter-spacing:-.4px}button{white-space:nowrap;font:inherit;color:inherit;border:0;cursor:pointer;background:transparent;border-radius:10px;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 13px;min-height:41px;touch-action:manipulation}button:hover{background:#e9efeb}button:disabled{opacity:.4;cursor:default}button svg,header svg,h3 svg{width:19px;height:19px;vertical-align:middle}header,main,.row,nav,h3,footer{display:flex;align-items:center;gap:12px}header{height:80px;margin:auto;max-width:1220px;padding:0 4%}strong{font: bold 28px Georgia;letter-spacing:-1.5px;white-space:nowrap}#logo{width:39px;height:39px;background:#16594f;color:white;display:grid;place-items:center;border-radius:12px}#logo svg{width:28px;height:28px}.push{margin-left:auto}#net{margin-left:auto;font-size:13px;color:#536762}#net:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#dc9244;margin-right:7px}#net.ok:before{background:#29a87c}.primary,.primary:hover{background:#16594f;color:white}.primary:hover{filter:brightness(1.15)}
 main{--size:min(700px,calc(100vw - 396px),max(505px,100dvh - 165px));justify-content:center;align-items:stretch;gap:30px;margin:clamp(10px,3vh,38px) auto 20px}#board{position:relative;width:var(--size);height:var(--size);display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:13px;overflow:hidden;box-shadow:0 5px 20px #183e3410;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;container-type:inline-size;background:#ececdb}
-.cell{position:relative;display:grid;place-items:center;color:#507971;font:bold 1.84cqw Arial;cursor:pointer}.dark{background:#78a093;color:#f5f4e2}.cell b,.cell i{position:absolute;left:5%;top:4%;font-style:normal}.cell i{inset:auto 6% 3% auto}.last{box-shadow:inset 0 0 0 10vw #f8dd4c70}.selected{background:#edcf78}.legal:after{content:'';position:absolute;width:27%;height:27%;border-radius:100%;background:#133d3550}.legal:has(svg):after{width:85%;height:85%;background:none;border:6px solid #133d3550}.piece{width:91%;height:91%;position:absolute;filter:drop-shadow(0 2px 1px #14252129);cursor:grab}#ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#ghost{position:fixed;pointer-events:none;transform:translate(-50%,-50%);z-index:3}
+.cell{position:relative;display:grid;place-items:center;color:#507971;font:bold 1.84cqw Arial;cursor:pointer}.dark{background:#78a093;color:#f5f4e2}.cell b,.cell i{position:absolute;left:5%;top:4%;font-style:normal}.cell i{inset:auto 6% 3% auto}.last{box-shadow:inset 0 0 0 10vw #f8dd4c70}.selected{background:#edcf78}.legal:after{content:'';position:absolute;width:27%;height:27%;border-radius:100%;background:#133d3550}.legal:has(svg):after{width:85%;height:85%;background:none;border:6px solid #133d3550}.piece{width:91%;height:91%;position:absolute;filter:drop-shadow(0 2px 1px #14252129);cursor:grab}#ink{z-index:2;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#ghost{position:fixed;pointer-events:none;transform:translate(-50%,-50%);z-index:3}
 aside{width:350px;display:flex;flex-direction:column;gap:16px;height:var(--size)}nav{background:#e6e9e3;padding:5px;border-radius:14px;gap:4px}nav button,.equal button{flex:1}nav .active{background:white;box-shadow:0 2px 5px #182c2214;color:#16594f}section{border:1px solid #dfe4df;background:#fff;border-radius:17px;padding:19px;display:flex;flex-direction:column;gap:14px}h3{font-size:16px;margin:0;gap:8px}h3 svg{color:#39796c}small,#status,footer{font-size:13px;color:#62726e}#status{margin-left:auto;font-weight:500}.equal{gap:6px}.equal button,#flip,#erase{background:#f2f4f1;font-size:14px}.equal .active{background:#daeae4;box-shadow:inset 0 0 0 1px #549588;color:#155949}#palette{gap:4px}#palette button:not(#erase){padding:0;width:33px;min-height:33px;border-radius:50%}#palette button:not(#erase):before{content:'';background:var(--c);width:23px;height:23px;border-radius:50%}#palette .chosen{box-shadow:inset 0 0 0 2px var(--c)}#erase{margin-left:auto}#log{flex:1;min-height:0}#history{overflow:auto;flex:1;background:#f7f8f5;border-radius:10px;scrollbar-width:thin}#history div{display:grid;grid-template-columns:18% 41% 41%;align-items:center;text-align:center;border-bottom:1px solid #e8ede7;color:#798780;font-size:13px}#history button{min-height:36px;font:600 15px Arial;color:#263a35;border-radius:7px}.current{background:#d4e9df}#history p{height:100%;min-height:44px;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#73807d;gap:10px;font-size:14px}#history p svg{width:34px;height:34px;color:#96aba3}footer{justify-content:space-between;padding:9px 0}#flip{background:transparent;padding:0 5px}#notice{position:fixed;bottom:6vh;left:50%;transform:translateX(-50%);background:#19332e;color:white;padding:13px 19px;border-radius:14px;z-index:4;width:max-content;max-width:90%;pointer-events:none}dialog{border:0;border-radius:20px;padding:22px}dialog::backdrop{background:#10232166}dialog button{width:60px;height:60px;padding:0}dialog svg{width:52px;height:52px}#reset{font-size:13px;padding:0 6px;min-height:30px;color:#647470}#erase{white-space:nowrap}.mobile,[hidden]{display:none!important}
 @media(max-height:785px),(max-width:1030px),(max-width:870px){section{gap:9px;padding:12px}aside{gap:10px}main{gap:16px;margin-top:5px}header{height:67px}#history p svg{display:none}}
 @media(max-width:870px){main{--size:min(calc(100vw - 22px),620px);flex-direction:column;align-items:center;gap:0}aside{width:var(--size);height:auto;display:contents}nav,section{width:var(--size)}nav{order:-1;margin-bottom:10px}#log{margin-top:10px;min-height:222px}#history{max-height:230px}header{padding:0 2.5%;gap:6px}strong{font-size:21px}#logo{width:31px;height:31px}#net{font-size:11px}#invite{padding:0 10px;font-size:13px}footer{padding:2px 0}button{min-height:42px}#board{border-radius:8px}.cell{font-size:2.3cqw}.desktop{display:none}.mobile{display:inline!important}#tools{display:grid;grid-template-columns:1fr auto;align-items:center}#tools h3{display:none}#tools .equal{grid-column:1/-1}#tools .equal button{padding:0 4px;font-size:13px;gap:4px}#palette{grid-column:1/-1}#seats{order:-1;margin-bottom:9px}#log{flex:unset}#history{min-height:90px}#history p{min-height:88px}}
 @media(pointer:coarse){.desktop{display:none}.mobile{display:inline!important}}
 @media(max-width:360px){button,#erase,.equal button{padding:0 6px;font-size:12px}strong{font-size:18px}#logo{width:25px}#invite{padding:0 6px}#palette{gap:1px}}@media(max-width:870px){#log .row{order:-1}#seats{flex-direction:row;align-items:center}#seats .row{flex:1}#seats h3{font-size:13px}#seats small{display:none}#seats button{padding:0 4px}#log{min-height:195px}}
 #join{margin:auto;padding:0 6px;font-size:13px;text-decoration:underline}
+#source{color:#16594f;background:#dcece4;font-size:13px;padding:0 9px}
+#source:not([hidden])~span{display:none!important}
 </style>
 <header><span id="logo"></span><strong>Pair Chess</strong><span id="net">연결 중</span><button id="invite" class="primary" data-i="link">친구 초대</button></header>
-<main><div><div id="board" aria-label="공유 체스판"></div><footer><span class="desktop">왼쪽 드래그로 이동 · 우클릭으로 칸 표시 · 우클릭 드래그로 화살표</span><span class="mobile">길게 눌러 칸 표시 · 그대로 끌어 화살표</span><button id="flip" data-i="flip">판 뒤집기</button></footer></div>
+<main><div><div id="board" aria-label="공유 체스판"></div><footer><button hidden id="source"></button><span class="desktop">왼쪽 드래그로 이동 · 우클릭으로 칸 표시 · 우클릭 드래그로 화살표</span><span class="mobile">길게 눌러 칸 표시 · 그대로 끌어 화살표</span><button id="flip" data-i="flip">판 뒤집기</button></footer></div>
 <aside><nav><button id="practice" data-i="board">연습 모드</button><button id="game" data-i="swords">게임 모드</button></nav>
 <section id="seats" hidden><h3>진영 선택<small class="push">다시 누르면 관전</small></h3><div class="row equal"><button id="w"></button><button id="b"></button></div></section>
 <section id="tools"><h3 data-i="pen">보드 도구<button class="push" id="reset" data-i="reset">처음부터</button></h3>
@@ -3472,6 +3474,10 @@ let state={practice:fresh(),game:fresh()},mode=location.search==='?game'?'game':
 const room=()=>state[mode],frame=()=>room().frames[at],last=()=>room().frames.length-1
 const valid=s=>typeof s==='string'&&/^[a-h][1-8]$/.test(s)
 const side=c=>c==='w'?'백':'흑'
+// Keep historical marks with their position. Also publish active positions to the room.
+function sharedFrames(){
+ return (state.shared||[]).filter(p=>state[p.mode]?.frames[p.at]?.uid===p.uid)
+}
 function apply(a,user){
  if(!a||!['practice','game'].includes(a.mode))return false
  const m=a.mode,r=state[m],game=m==='game',f=r.frames[a.at]
@@ -3484,11 +3490,17 @@ function apply(a,user){
  }else if(a.type==='reset'){
    if(game&&!player&&(s.w||s.b))return false
    state[m]=fresh();state[m].seats=s
- }else if(a.type==='clear')f.marks=[]
+ }else if(a.type==='clear'){
+   for(const p of sharedFrames())state[p.mode].frames[p.at].marks=[]
+   state.shared=[]
+   f.marks=[]
+ }
  else if(a.type==='mark'&&valid(a.from)&&valid(a.to)&&Number.isInteger(a.color)&&colors[a.color]){
    const i=f.marks.findIndex(x=>x.from===a.from&&x.to===a.to)
    if(i>=0&&f.marks[i].color===a.color)f.marks.splice(i,1)
    else if(i>=0||f.marks.length<100)f.marks[i<0?f.marks.length:i]={from:a.from,to:a.to,color:a.color}
+   state.shared=sharedFrames().filter(p=>p.uid!==f.uid)
+   if(f.marks.length)state.shared.push({mode:m,at:a.at,uid:f.uid})
  }else if(a.type==='move'&&valid(a.from)&&valid(a.to)&&a.from!==a.to&&f.board[a.from]){
    const {from,to}=a
    let board={...f.board},san=from+'–'+to
@@ -3509,6 +3521,7 @@ function apply(a,user){
    }
    r.frames.push({uid:crypto.randomUUID(),from,to,board,san,marks:[]})
  }else return false
+ if(a.type==='reset'||a.type==='move')state.shared=sharedFrames().filter(p=>p.mode!==m)
  return true
 }
 
@@ -3520,7 +3533,27 @@ window.onhashchange=()=>location.reload()
 const channel='pairchess-v1-'+code
 let peer,host=false,upstream,clients=new Map(),retry,deadline,ready=false
 function status(msg,ok=false){$('net').textContent=msg;$('net').className=ok?'ok':''}
+// Previews are transient and never enter the move record.
+const previews=new Map()
+let canPreview=false
+function relayPreview(id,draft){
+ if(draft!==null&&(!valid(draft?.from)||!valid(draft?.to)||!Number.isInteger(draft.color)||!colors[draft.color]))return
+ if(id!==me){
+   clearTimeout(previews.get(id)?.timer)
+   previews.delete(id)
+   if(draft)previews.set(id,{...draft,timer:setTimeout(()=>{previews.delete(id);ink()},6000)})
+   ink()
+ }
+ if(host)for(const [other,c] of clients)if(other!==id&&c.open&&c.metadata?.preview)c.send({type:'preview',id,draft})
+}
+function preview(g){
+ if(!ready)return
+ const draft=g?.to?{from:g.from,to:g.to,color}:null
+ if(host)relayPreview(me,draft)
+ else if(canPreview&&upstream?.open)upstream.send({type:'preview',draft})
+}
 function receive(packet){
+ canPreview=!!packet.preview
  const old=room(),follow=at===last(),before=frame()?.uid
  state=packet.state
  if((follow&&old.frames.length!==room().frames.length)||old.id!==room().id||before!==frame()?.uid){at=last();selection='';cancel()}
@@ -3528,7 +3561,7 @@ function receive(packet){
  render()
 }
 function broadcast(mover){
- const packet={state,count:clients.size+1,mover}
+ const packet={state,count:clients.size+1,mover,preview:true}
  for(const c of clients.values())if(c.open)c.send(packet)
  if(ready)status(packet.count+'명 접속',true)
 }
@@ -3542,7 +3575,7 @@ function processAction(a,id,c){
 }
 function send(type,extra={}){
  const a={type,mode,at,id:room().id,uid:frame().uid,head:room().frames.at(-1).uid,...extra}
- if(host||(!ready&&mode==='practice'&&!upstream))processAction(a,me)
+ if(host)processAction(a,me)
  else if(ready&&upstream?.open)upstream.send(a)
  else toast('방에 연결 중이에요')
 }
@@ -3551,7 +3584,9 @@ function release(id){
 }
 function reconnect(){
  clearTimeout(deadline);clearTimeout(retry)
- ready=host=false
+ ready=host=canPreview=false
+ for(const x of previews.values())clearTimeout(x.timer)
+ previews.clear();cancel()
  const old=peer;peer=null;old?.destroy();clients.clear()
  status('재연결 중')
  retry=setTimeout(()=>connect(false),1200+Math.random()*1600)
@@ -3575,9 +3610,10 @@ function connect(guest){
      for(const k of ['w','b'])if(state.game.seats[k]!==me)state.game.seats[k]=null
      broadcast();render();return
    }
-   const c=upstream=p.connect(channel,{reliable:true,metadata:{id:me}})
+   const c=upstream=p.connect(channel,{reliable:true,metadata:{id:me,preview:true}})
    c.on('data',msg=>{
      if(p!==peer)return
+     if(msg.type==='preview')return relayPreview(msg.id,msg.draft)
      if(msg.error)return toast('지금은 할 수 없는 동작이에요')
      ready=true;clearTimeout(deadline)
      const branch=mode==='practice'&&msg.mover===me
@@ -3591,8 +3627,8 @@ function connect(guest){
    const id=c.metadata?.id
    if(p!==peer||!host||typeof id!=='string'||id===me||clients.has(id)){c.close();return}
    c.on('open',()=>{if(p===peer){clients.set(id,c);broadcast()}})
-   c.on('data',a=>{if(p===peer&&clients.get(id)===c)processAction(a,id,c)})
-   const drop=()=>{if(p===peer&&clients.get(id)===c){clients.delete(id);release(id);broadcast();render()}}
+   c.on('data',a=>{if(p!==peer||clients.get(id)!==c)return;if(a?.type==='preview')relayPreview(id,a.draft);else processAction(a,id,c)})
+   const drop=()=>{if(p===peer&&clients.get(id)===c){clients.delete(id);relayPreview(id,null);release(id);broadcast();render()}}
    c.on('close',drop);c.on('error',drop)
  })
 }
@@ -3611,7 +3647,24 @@ function mark({from,to,color}){
  const l=Math.hypot(u-x,v-y)-6
  return `<path transform="translate(${x} ${y}) rotate(${Math.atan2(v-y,u-x)*180/Math.PI})" fill="${c}" opacity=".86" d="M0 -10H${l-39}v-19L${l} 0l-39 29V10H0a10 10 0 0 1 0-20"/>`
 }
-function ink(){const g=gesture;$('ink').innerHTML=frame().marks.map(mark).join('')+(g?.draw&&g.to?mark({...g,color}):'')}
+function otherPositions(){return sharedFrames().filter(p=>p.uid!==frame().uid)}
+$('source').onclick=()=>{
+ const p=otherPositions().at(-1)
+ if(!p)return
+ if(mode!==p.mode){mode=p.mode;flip=mode==='game'&&room().seats.b===me}
+ go(p.at)
+}
+function ink(){
+ const g=gesture,others=otherPositions(),p=others.at(-1)
+ $('source').hidden=!p
+ if(p)$('source').textContent=(p.mode==='game'?'게임':'연습')+' · '+(p.at?p.at+'수':'시작')+' 표시 위치 보기 →'
+ const marks=new Map()
+ for(const f of [frame(),...others.map(x=>state[x.mode].frames[x.at])])
+   for(const m of f.marks)marks.set(m.from+m.to,m)
+ for(const m of previews.values())marks.set(m.from+m.to,m)
+ if(g?.draw&&g.to)marks.set(g.from+g.to,{...g,color})
+ $('ink').innerHTML=[...marks.values()].map(mark).join('')
+}
 function paint(){
  const f=frame(),legal=[]
  if(selection&&mode==='game'&&at===last()){
@@ -3685,21 +3738,22 @@ function locate(e){
  const r=board.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*8/r.width),y=Math.floor((e.clientY-r.top)*8/r.height)
  return x<0||y<0||x>=8||y>=8?'':square(y*8+x)
 }
-function cancel(){clearTimeout(gesture?.timer);gesture=null;$('ghost')?.remove();if(frame()&&$('ink'))ink()}
+function cancel(){if(gesture?.draw)preview(null);clearTimeout(gesture?.timer);gesture=null;$('ghost')?.remove();if(frame()&&$('ink'))ink()}
 board.oncontextmenu=e=>e.preventDefault()
 board.onpointerdown=e=>{
  if(gesture||![0,2].includes(e.button))return
  e.preventDefault();board.setPointerCapture(e.pointerId)
  const from=locate(e),g=gesture={id:e.pointerId,x:e.clientX,y:e.clientY,from,to:from,draw:draw||e.button===2,prev:selection}
- if(!g.draw&&e.pointerType!=='mouse')g.timer=setTimeout(()=>{g.draw=true;selection='';paint()},370)
+ if(!g.draw&&e.pointerType!=='mouse')g.timer=setTimeout(()=>{g.draw=true;selection='';paint();preview(g)},370)
+ if(g.draw)preview(g)
  if(!g.draw&&frame().board[from])selection=from
  paint()
 }
 board.onpointermove=e=>{
  const g=gesture;if(!g||g.id!==e.pointerId)return
  if(!g.moved&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<7)return
- g.moved=true;clearTimeout(g.timer);g.to=locate(e)
- if(g.draw)return ink()
+ g.moved=true;clearTimeout(g.timer);const prev=g.to;g.to=locate(e)
+ if(g.draw){if(prev!==g.to)preview(g);return ink()}
  const p=frame().board[g.from]
  if(!p)return
  if(!$('ghost')){

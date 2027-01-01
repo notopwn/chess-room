@@ -4,7 +4,12 @@
 *{box-sizing:border-box}body{margin:0;background:#f6f6f1;color:#202e30;font:15px Arial,"Malgun Gothic",sans-serif;letter-spacing:-.4px}button{white-space:nowrap;font:inherit;color:inherit;border:0;cursor:pointer;background:transparent;border-radius:10px;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 13px;min-height:41px;touch-action:manipulation}button:hover{background:#e9efeb}button:disabled{opacity:.4;cursor:default}button svg,header svg,h3 svg{width:19px;height:19px;vertical-align:middle}header,main,.row,nav,h3,footer{display:flex;align-items:center;gap:12px}header{height:80px;margin:auto;max-width:1220px;padding:0 4%}strong{font: bold 28px Georgia;letter-spacing:-1.5px;white-space:nowrap}#logo{width:39px;height:39px;background:#16594f;color:white;display:grid;place-items:center;border-radius:12px}#logo svg{width:28px;height:28px}.push{margin-left:auto}#net{margin-left:auto;font-size:13px;color:#536762}#net:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#dc9244;margin-right:7px}#net.ok:before{background:#29a87c}.primary,.primary:hover{background:#16594f;color:white}.primary:hover{filter:brightness(1.15)}
 main{--size:min(700px,calc(100vw - 396px),max(505px,100dvh - 165px));justify-content:center;align-items:stretch;gap:30px;margin:clamp(10px,3vh,38px) auto 20px}#board{position:relative;width:var(--size);height:var(--size);display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:13px;overflow:hidden;box-shadow:0 5px 20px #183e3410;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;container-type:inline-size;background:#ececdb}
 .cell{position:relative;display:grid;place-items:center;color:#507971;font:bold 1.84cqw Arial;cursor:pointer}.dark{background:#78a093;color:#f5f4e2}.cell b,.cell i{position:absolute;left:5%;top:4%;font-style:normal}.cell i{inset:auto 6% 3% auto}.last{box-shadow:inset 0 0 0 10vw #f8dd4c70}.selected{background:#edcf78}.legal:after{content:'';position:absolute;width:27%;height:27%;border-radius:100%;background:#133d3550}.legal:has(svg):after{width:85%;height:85%;background:none;border:6px solid #133d3550}.piece{width:91%;height:91%;position:absolute;filter:drop-shadow(0 2px 1px #14252129);cursor:grab}#ink{z-index:2;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#ghost{position:fixed;pointer-events:none;transform:translate(-50%,-50%);z-index:3}
-aside{width:350px;display:flex;flex-direction:column;gap:16px;height:var(--size)}nav{background:#e6e9e3;padding:5px;border-radius:14px;gap:4px}nav button,.equal button{flex:1}nav .active{background:white;box-shadow:0 2px 5px #182c2214;color:#16594f}section{border:1px solid #dfe4df;background:#fff;border-radius:17px;padding:19px;display:flex;flex-direction:column;gap:14px}h3{font-size:16px;margin:0;gap:8px}h3 svg{color:#39796c}small,#status,footer{font-size:13px;color:#62726e}#status{margin-left:auto;font-weight:500}.equal{gap:6px}.equal button,#flip,#erase{background:#f2f4f1;font-size:14px}.equal .active{background:#daeae4;box-shadow:inset 0 0 0 1px #549588;color:#155949}#palette{gap:4px}#palette button:not(#erase){padding:0;width:33px;min-height:33px;border-radius:50%}#palette button:not(#erase):before{content:'';background:var(--c);width:23px;height:23px;border-radius:50%}#palette .chosen{box-shadow:inset 0 0 0 2px var(--c)}#erase{margin-left:auto}#log{flex:1;min-height:0}#history{overflow:auto;flex:1;background:#f7f8f5;border-radius:10px;scrollbar-width:thin}#history div{display:grid;grid-template-columns:18% 41% 41%;align-items:center;text-align:center;border-bottom:1px solid #e8ede7;color:#798780;font-size:13px}#history button{min-height:36px;font:600 15px Arial;color:#263a35;border-radius:7px}.current{background:#d4e9df}#history p{height:100%;min-height:44px;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#73807d;gap:10px;font-size:14px}#history p svg{width:34px;height:34px;color:#96aba3}footer{justify-content:space-between;padding:9px 0}#flip{background:transparent;padding:0 5px}#notice{position:fixed;bottom:6vh;left:50%;transform:translateX(-50%);background:#19332e;color:white;padding:13px 19px;border-radius:14px;z-index:4;width:max-content;max-width:90%;pointer-events:none}dialog{border:0;border-radius:20px;padding:22px}dialog::backdrop{background:#10232166}dialog button{width:60px;height:60px;padding:0}dialog svg{width:52px;height:52px}#reset{font-size:13px;padding:0 6px;min-height:30px;color:#647470}#erase{white-space:nowrap}.mobile,[hidden]{display:none!important}
+aside{width:350px;display:flex;flex-direction:column;gap:16px;height:var(--size)}nav{background:#e6e9e3;padding:5px;border-radius:14px;gap:4px}nav button,.equal button{flex:1}nav .active{background:white;box-shadow:0 2px 5px #182c2214;color:#16594f}section{border:1px solid #dfe4df;background:#fff;border-radius:17px;padding:19px;display:flex;flex-direction:column;gap:14px}h3{font-size:16px;margin:0;gap:8px}h3 svg{color:#39796c}small,#status,footer{font-size:13px;color:#62726e}#status{margin-left:auto;font-weight:500}.equal{gap:6px}.equal button,#flip,#erase{background:#f2f4f1;font-size:14px}.equal .active{background:#daeae4;box-shadow:inset 0 0 0 1px #549588;color:#155949}#palette{gap:4px}#palette button:not(#erase){padding:0;width:33px;min-height:33px;border-radius:50%}#palette button:not(#erase):before{content:'';background:var(--c);width:23px;height:23px;border-radius:50%}#palette .chosen{box-shadow:inset 0 0 0 2px var(--c)}#erase{margin-left:auto}#log{flex:1;min-height:0}#history{overflow:auto;flex:1;background:#f7f8f5;border-radius:10px;scrollbar-width:thin}#history div{display:grid;grid-template-columns:18% 41% 41%;align-items:center;text-align:center;border-bottom:1px solid #e8ede7;color:#798780;font-size:13px}#history button{min-height:36px;font:600 15px Arial;color:#263a35;border-radius:7px}.current{background:#d4e9df}#history p{height:100%;min-height:44px;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#73807d;gap:10px;font-size:14px}#history p svg{width:34px;height:34px;color:#96aba3}footer{justify-content:space-between;padding:9px 0}#flip{background:transparent;padding:0 5px}#notice{position:fixed;bottom:6vh;left:50%;transform:translateX(-50%);background:#19332e;color:white;padding:13px 19px;border-radius:14px;z-index:4;width:max-content;max-width:90%;pointer-events:none}dialog{border:0;border-radius:20px;padding:22px}dialog::backdrop{background:#10232166}#promote{width:min(368px,94vw);max-width:94vw;padding:18px;color:#202e30}
+#choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:16px 0 8px}
+#choices button{background:#edf3ef;padding:10px 0;flex-direction:column;gap:6px;font-size:14px}
+#choices button:hover,#choices button:focus-visible{background:#cfe5db;outline:2px solid #186b59}
+#choices svg{width:min(52px,15vw);height:min(52px,15vw)}
+#cancelPromotion{width:100%;font-size:14px;color:#52645e}#reset{font-size:13px;padding:0 6px;min-height:30px;color:#647470}#erase{white-space:nowrap}.mobile,[hidden]{display:none!important}
 @media(max-height:785px),(max-width:1030px),(max-width:870px){section{gap:9px;padding:12px}aside{gap:10px}main{gap:16px;margin-top:5px}header{height:67px}#history p svg{display:none}}
 @media(max-width:870px){main{--size:min(calc(100vw - 22px),620px);flex-direction:column;align-items:center;gap:0}aside{width:var(--size);height:auto;display:contents}nav,section{width:var(--size)}nav{order:-1;margin-bottom:10px}#log{margin-top:10px;min-height:222px}#history{max-height:230px}header{padding:0 2.5%;gap:6px}strong{font-size:21px}#logo{width:31px;height:31px}#net{font-size:11px}#invite{padding:0 10px;font-size:13px}footer{padding:2px 0}button{min-height:42px}#board{border-radius:8px}.cell{font-size:2.3cqw}.desktop{display:none}.mobile{display:inline!important}#tools{display:grid;grid-template-columns:1fr auto;align-items:center}#tools h3{display:none}#tools .equal{grid-column:1/-1}#tools .equal button{padding:0 4px;font-size:13px;gap:4px}#palette{grid-column:1/-1}#seats{order:-1;margin-bottom:9px}#log{flex:unset}#history{min-height:90px}#history p{min-height:88px}}
 @media(pointer:coarse){.desktop{display:none}.mobile{display:inline!important}}
@@ -22,7 +27,7 @@ aside{width:350px;display:flex;flex-direction:column;gap:16px;height:var(--size)
 <div class="row equal"><button id="move" data-i="move">기물 이동</button><button id="draw" data-i="arrow">표시하기</button><button id="again" class="mobile">초기화</button></div>
 <div id="palette" class="row"><button id="erase" data-i="erase">표시 지우기</button></div></section>
 <section id="log"><h3 data-i="book">기보<span id="status"></span></h3><div id="history"></div><div class="row equal"><button id="start" title="처음" data-i="start"></button><button id="prev" title="이전 수 (←)" data-i="prev"></button><button id="next" title="다음 수 (→)" data-i="next"></button><button id="end" title="최신 수" data-i="end"></button></div></section>
-</aside></main><button hidden id="join">방 코드로 참가</button><div id="notice" hidden role="status"></div><dialog id="promote"><h3>승급할 기물 선택</h3></dialog>
+</aside></main><button hidden id="join">방 코드로 참가</button><div id="notice" hidden role="status"></div><dialog id="promote" aria-labelledby="promotionTitle"><h3 id="promotionTitle">폰 승급</h3><div id="choices"></div><button id="cancelPromotion">취소</button></dialog>
 <!--Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
 
 (The MIT License)
@@ -3474,6 +3479,13 @@ const colors=['#ed7630','#3081ef','#13a35d','#de405f']
 let state={practice:fresh(),game:fresh()},mode=location.search==='?game'?'game':'practice',at=0,flip=false,draw=false,color=0,selection='',gesture=null
 const room=()=>state[mode],frame=()=>room().frames[at],last=()=>room().frames.length-1
 const valid=s=>typeof s==='string'&&/^[a-h][1-8]$/.test(s)
+const promotionNames={q:'퀸',r:'룩',b:'비숍',n:'나이트'}
+const promotes=(p,to)=>(p==='wp'&&to[1]==='8')||(p==='bp'&&to[1]==='1')
+function replayGame(r){
+ const chess=new Chess()
+ for(const f of r.frames.slice(1))chess.move(f.san)
+ return chess
+}
 const side=c=>c==='w'?'백':'흑'
 // Keep historical marks with their position. Also publish active positions to the room.
 function sharedFrames(){
@@ -3503,14 +3515,15 @@ function apply(a,user){
    state.shared=sharedFrames().filter(p=>p.uid!==f.uid)
    if(f.marks.length)state.shared.push({mode:m,at:a.at,uid:f.uid})
  }else if(a.type==='move'&&valid(a.from)&&valid(a.to)&&a.from!==a.to&&f.board[a.from]){
-   const {from,to}=a
+   const {from,to}=a,pieceCode=f.board[from]
+   const promotion=promotes(pieceCode,to)?a.promotion:undefined
+   if(promotes(pieceCode,to)&&!Object.keys(promotionNames).includes(promotion))return false
    let board={...f.board},san=from+'–'+to
    if(game){
      if(a.at!==r.frames.length-1||!s.w||!s.b||r.result||s[a.at%2?'b':'w']!==user)return false
-     const chess=new Chess()
+     const chess=replayGame(r)
      try{
-       for(const old of r.frames.slice(1))chess.move(old.san)
-       san=chess.move({from,to,promotion:['q','r','b','n'].includes(a.promotion)?a.promotion:'q'}).san
+       san=chess.move({from,to,promotion}).san
      }catch{return false}
      board={}
      for(const p of chess.board().flat())if(p)board[p.square]=p.color+p.type
@@ -3518,7 +3531,9 @@ function apply(a,user){
      else if(chess.isDraw())r.result='무승부'
    }else{
      if(a.head!==r.frames.at(-1).uid)return false
-     board[to]=board[from];delete board[from];r.frames.length=a.at+1
+     board[to]=promotion?pieceCode[0]+promotion:pieceCode
+     if(promotion)san+='='+promotion.toUpperCase()
+     delete board[from];r.frames.length=a.at+1
    }
    r.frames.push({uid:crypto.randomUUID(),from,to,board,san,marks:[]})
  }else return false
@@ -3710,8 +3725,7 @@ function ink(){
 function paint(){
  const f=frame(),legal=[]
  if(selection&&mode==='game'&&at===last()){
-   const chess=new Chess()
-   for(const x of room().frames.slice(1))chess.move(x.san)
+   const chess=replayGame(room())
    for(const m of chess.moves({square:selection,verbose:true}))legal.push(m.to)
  }
  let html=''
@@ -3722,7 +3736,26 @@ function paint(){
  board.innerHTML=html+'<svg id="ink" viewBox="0 0 800 800"></svg>'
  ink()
 }
+const promotionDialog=$('promote')
+$('cancelPromotion').onclick=()=>promotionDialog.close()
+function choosePromotion(from,to,p){
+ const uid=frame().uid
+ promotionDialog.dataset.uid=uid
+ $('promotionTitle').textContent=side(p[0])+' 폰 승급 · '+to
+ $('choices').replaceChildren()
+ for(const [promotion,label] of Object.entries(promotionNames)){
+   const button=document.createElement('button')
+   button.innerHTML=piece(p[0]+promotion,'')+label
+   button.onclick=()=>{
+     promotionDialog.close()
+     if(frame().uid===uid)send('move',{from,to,promotion})
+   }
+   $('choices').append(button)
+ }
+ promotionDialog.showModal()
+}
 function render(){
+ if(promotionDialog.open&&promotionDialog.dataset.uid!==frame().uid)promotionDialog.close()
  board.classList.toggle('reviewing',at<last())
  const game=mode==='game',s=room().seats
  for(const id of ['practice','game','move','draw'])$(id).classList.toggle('active',[mode,draw?'draw':'move'].includes(id))
@@ -3827,15 +3860,12 @@ board.onpointerup=e=>{
    const s=room().seats
    if(!s.w||!s.b)return toast('백과 흑이 모두 참가해야 해요')
    if(s[at%2?'b':'w']!==me||s[p[0]]!==me)return toast('자기 차례에 자기 기물을 움직여 주세요')
-   if(p[1]==='p'&&'18'.includes(to[1])){
-     const dlg=$('promote'),f=frame();dlg.querySelectorAll('button').forEach(b=>b.remove())
-     for(const promotion of 'qrbn'){
-       const b=document.createElement('button');b.innerHTML=piece(p[0]+promotion,'')
-       b.onclick=()=>{dlg.close();if(frame().uid===f.uid)send('move',{from,to,promotion})};dlg.append(b)
-     }
-     return dlg.showModal()
+   if(promotes(p,to)){
+     const legal=!room().result&&replayGame(room()).moves({square:from,verbose:true}).some(m=>m.to===to&&m.promotion)
+     if(!legal)return toast('승급할 수 없는 칸이에요')
    }
  }
+ if(promotes(p,to))return choosePromotion(from,to,p)
  send('move',{from,to})
 }
 render();connect(false)

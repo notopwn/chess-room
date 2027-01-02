@@ -45,6 +45,17 @@ nav button{padding:0 5px;font-size:14px;gap:5px}
 @media(max-width:870px){#studySide{display:contents}#study.importing .studyLeft{display:none}#credit{margin:12px}#studyMoves{margin-top:10px;flex:unset}#scores{max-height:245px}#plot{height:55px}#studyBoard{border-radius:8px}#notation{font-size:16px}}
 @media(max-width:375px){#enginePanel{padding:10px}#enginePanel button{font-size:12px;padding:0 6px}#scores button{font-size:13px}}
 
+#coach{gap:6px;padding:9px 12px}
+#coach .row{gap:4px}
+#coach button{font-size:14px;padding:0 7px;min-height:37px}
+#hintToggle:before{content:"";width:32px;height:18px;border-radius:10px;background:radial-gradient(circle at 9px 9px,white 6px,transparent 7px) #98a6a3}
+#hintToggle[aria-checked=true]:before{background:radial-gradient(circle at 23px 9px,white 6px,transparent 7px) #187462}
+#turns{margin-left:auto;background:#f1f4f1;padding:2px;border-radius:11px}
+#turns [aria-pressed=true]{background:white;color:#16594f;box-shadow:0 1px 4px #183e3426}
+#hintText{padding:8px;background:#eaf5ed;border-radius:9px;color:#155949;font-size:14px;text-align:center;font-weight:600}
+@media(max-width:870px){#coach{margin-bottom:8px;padding:6px 8px}#coach button{min-height:40px}}
+@media(max-width:365px){#coach button{font-size:12px;padding:0 4px}}
+@media(min-width:871px){#log{min-height:153px}}
 #reviewGame{width:100%;margin-top:8px}
 #studyBoard{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none}
 .cell.checked::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ef3036cc 12%,#ff394570 48%,transparent 72%);pointer-events:none}
@@ -67,6 +78,10 @@ nav button{padding:0 5px;font-size:14px;gap:5px}
 <main><div><div id="board" aria-label="공유 체스판"></div><footer><button hidden id="source"></button><span class="desktop">왼쪽 드래그로 이동 · 우클릭으로 칸 표시 · 우클릭 드래그로 화살표</span><span class="mobile">길게 눌러 칸 표시 · 그대로 끌어 화살표</span><button id="flip" data-i="flip">판 뒤집기</button></footer></div>
 <aside><nav><button id="practice" data-i="board">연습 모드</button><button id="game" data-i="swords">게임 모드</button><button id="analysis" data-i="chart">분석</button></nav>
 <section id="seats" hidden><h3>진영 선택<small class="push">다시 누르면 관전</small></h3><div class="row equal"><button id="w"></button><button id="b"></button></div><button id="reviewGame" data-i="chart" class="primary" hidden>이 대국 함께 분석하기</button></section>
+<section id="coach" hidden>
+<div class="row"><button id="hintToggle" role="switch" aria-checked="false">Stockfish</button><div class="row" id="turns" aria-label="분석할 차례"><button id="whiteTurn">○ 백 차례</button><button id="blackTurn">● 흑 차례</button></div></div>
+<div id="hintText" role="status" hidden></div>
+</section>
 <section id="tools"><h3 data-i="pen">보드 도구<button class="push" id="reset" data-i="reset">처음부터</button></h3>
 <div class="row equal"><button id="move" data-i="move">기물 이동</button><button id="draw" data-i="arrow">표시하기</button><button id="again" class="mobile">초기화</button></div>
 <div id="palette" class="row"><button id="erase" data-i="erase">표시 지우기</button></div></section>
@@ -3595,6 +3610,11 @@ function apply(a,user){
  }else if(a.type==='reset'){
    if(game&&!player&&(s.w||s.b))return false
    state[m]=fresh();state[m].seats=s
+ }else if(a.type==='coach'&&!game&&a.at===cursor(m)){
+   if(typeof a.enabled==='boolean')r.coach=a.enabled
+   else if(['w','b'].includes(a.turn)){f.turn=a.turn;r.coach=true}
+   else return false
+   if(f.tip?.failed)delete f.tip
  }else if(a.type==='clear'){
    for(const p of sharedFrames())state[p.mode].frames[p.at].marks=[]
    state.shared=[]
@@ -3679,6 +3699,7 @@ function reviewAction(a){
  const n=Math.max(0,Math.min(end,target))
  r.cursor=n
  showReview(a.mode,n)
+ if(mode!=='practice')renderCoach()
  const packet={type:'review',mode:a.mode,at:n,uid:r.frames[n].uid}
  for(const c of clients.values())if(c.open&&c.metadata?.review)c.send(packet)
 }
@@ -3729,6 +3750,7 @@ function release(id){
  for(const k of ['w','b'])if(state.game.seats[k]===id)state.game.seats[k]=null
 }
 function reconnect(){
+ stopCoach()
  clearTimeout(deadline);clearTimeout(retry)
  if(shared?.running){shared.running=false;finish('일시 정지')}
  clearStudyGesture()
@@ -3818,7 +3840,7 @@ function ink(){
    for(const m of f.marks)marks.set(m.from+m.to,m)
  for(const m of previews.values())marks.set(m.from+m.to,m)
  if(g?.draw&&g.to)marks.set(g.from+g.to,{...g,color})
- $('ink').innerHTML=[...marks.values()].map(m=>mark(m)).join('')
+ $('ink').innerHTML=hintArrow()+[...marks.values()].map(m=>mark(m)).join('')
 }
 function paint(){
  const f=frame(),legal=[],checked=checkedKings(f.board)
@@ -3856,6 +3878,7 @@ function render(){
  if(promotionDialog.open&&promotionDialog.dataset.uid!==frame().uid)promotionDialog.close()
  board.classList.toggle('reviewing',at<last())
  const game=mode==='game',s=room().seats
+ renderCoach()
  $('reviewGame').hidden=!game||!room().result
  for(const id of ['practice','game','move','draw'])$(id).classList.toggle('active',!studyOpen&&[mode,draw?'draw':'move'].includes(id))
  $('seats').hidden=!game
@@ -4333,6 +4356,108 @@ colors.forEach((color,i)=>{
  $('pens').append(b)
 })
 
+let coachJob=null
+function practiceTurn(f){
+ if(f.turn)return f.turn
+ const checked=checkedKings(f.board)
+ if(checked.size===1)return f.board[[...checked][0]][0]
+ return f.board[f.to]?.[0]==='w'?'b':'w'
+}
+function practicePosition(frames,n,turn){
+ const board=frames[n].board
+ const pieces=Object.values(board)
+ if(!pieces.includes('wk')||!pieces.includes('bk'))throw Error('백과 흑의 킹이 모두 필요합니다.')
+ if([...checkedKings(board)].some(s=>board[s][0]!==turn))throw Error('체크받은 쪽을 선택하거나 배치를 바꿔 주세요.')
+ // Preserve castling and en passant only while the recorded moves match the board.
+ let chess=new Chess()
+ try{
+   for(let i=1;i<=n;i++){
+     const {from,to,san}=frames[i]
+     const m=chess.move({from,to,promotion:san.split('=')[1]?.toLowerCase()})
+     if(m.isKingsideCastle()||m.isQueensideCastle()||m.isEnPassant())throw Error()
+   }
+ }catch{
+   chess.clear()
+   for(const [s,[color,type]] of Object.entries(board))chess.put({color,type},s)
+ }
+ const fields=chess.fen().split(' ')
+ if(fields[1]!==turn)fields[3]='-'
+ fields[1]=turn
+ fields[4]='0'
+ return new Chess(fields.join(' '))
+}
+function hintArrow(){
+ if(mode!=='practice'||!room().coach)return ''
+ const f=frame(),tip=f.tip
+ return tip?.best&&tip.turn===practiceTurn(f)?mark({from:tip.best.slice(0,2),to:tip.best.slice(2,4),color:2}):''
+}
+function stopCoach(){
+ const j=coachJob
+ if(!j)return
+ coachJob=null
+ clearTimeout(j.timer)
+ j.controller.abort()
+ j.worker?.terminate()
+ j.urls.forEach(url=>URL.revokeObjectURL(url))
+}
+function renderCoach(){
+ const r=state.practice,n=cursor('practice'),f=r.frames[n],turn=practiceTurn(f)
+ const enabled=!!r.coach,tip=f.tip?.turn===turn?f.tip:null
+ $('coach').hidden=mode!=='practice'
+ $('hintToggle').setAttribute('aria-checked',enabled)
+ $('whiteTurn').setAttribute('aria-pressed',turn==='w')
+ $('blackTurn').setAttribute('aria-pressed',turn==='b')
+ $('hintText').hidden=!enabled
+ $('hintText').textContent=tip?.text||side(turn)+' 추천 수 분석 중…'
+ if(coachJob&&(coachJob.frame!==f||coachJob.turn!==turn||!enabled))stopCoach()
+ if(!host||!enabled||tip||coachJob)return
+ const j=coachJob={frame:f,turn,controller:new AbortController(),urls:[]}
+ function complete(text,best='',failed=false){
+   if(j!==coachJob)return
+   stopCoach()
+   f.tip={turn,text,best,failed}
+   renderCoach()
+   if(mode==='practice')ink()
+   broadcast()
+ }
+ const fail=()=>complete('분석 실패 · Stockfish를 껐다 켜 주세요.','',true)
+ j.timer=setTimeout(async()=>{
+   let chess
+   try{chess=practicePosition(r.frames,n,turn)}
+   catch(e){return complete(e.message)}
+   if(chess.isCheckmate())return complete('체크메이트 · 가능한 수가 없습니다.')
+   if(chess.isStalemate())return complete('스테일메이트 · 가능한 수가 없습니다.')
+   if(chess.isInsufficientMaterial())return complete('무승부 · 체크메이트에 필요한 기물이 부족합니다.')
+   j.timer=setTimeout(fail,45000)
+   try{
+     const w=await stockfishWorker(j)
+     if(j!==coachJob)return
+     w.onerror=fail
+     w.onmessage=({data})=>{
+       if(j!==coachJob||typeof data!=='string')return
+       const line=data.trim()
+       if(line==='uciok'){
+         w.postMessage('setoption name Hash value 16')
+         w.postMessage('isready')
+       }else if(line==='readyok'){
+         w.postMessage('position fen '+chess.fen())
+         w.postMessage('go depth 16 movetime 850')
+       }else if(line.startsWith('bestmove ')){
+         const best=line.split(' ')[1]
+         try{
+           const m=chess.move({from:best.slice(0,2),to:best.slice(2,4),promotion:best[4]})
+           complete(side(turn)+' 추천  '+m.san+'  ·  '+m.from+' → '+m.to,best)
+         }catch{fail()}
+       }
+     }
+     w.postMessage('uci')
+   }catch{fail()}
+ },180)
+}
+$('hintToggle').onclick=()=>send('coach',{enabled:!room().coach})
+$('whiteTurn').onclick=()=>send('coach',{turn:'w'})
+$('blackTurn').onclick=()=>send('coach',{turn:'b'})
+
 // Stockfish.js 19 Lite, single-thread build, GPLv3. Pinned external assets.
 async function engineAsset(ext,hash,signal){
  const path='stockfish@19.0.2/bin/stockfish-19-lite-single.'+ext
@@ -4390,6 +4515,14 @@ function pvLine(f,uci){
  }
  return line
 }
+async function stockfishWorker(j){
+ const blobs=await Promise.all([
+   engineAsset('js','wqfh5aabHNdE3A9Qn1PfZ8ibKwAiR1Fl6PycOpJjJcUSPEsNdI5/XGmbs0HtYgpo',j.controller.signal),
+   engineAsset('wasm','DvvftEPxgCzGbRwiixCoW4FasRWXnos4yh1FKhm4JUE3SPhNfpMEE1lVCBV0wlVf',j.controller.signal)])
+ if(j.controller.signal.aborted)return null
+ j.urls=blobs.map(b=>URL.createObjectURL(b))
+ return j.worker=new Worker(j.urls[0]+'#'+encodeURIComponent(j.urls[1]))
+}
 async function analyse(){
  const j=job={urls:[],controller:new AbortController()}
  function fail(){if(j===job){finish('분석 실패',true);sendStudy('pause',{failed:true})}}
@@ -4398,12 +4531,8 @@ async function analyse(){
  $('runState').textContent='엔진 로딩 중'
  watchdog(45000)
  try{
-   const blobs=await Promise.all([
-     engineAsset('js','wqfh5aabHNdE3A9Qn1PfZ8ibKwAiR1Fl6PycOpJjJcUSPEsNdI5/XGmbs0HtYgpo',j.controller.signal),
-     engineAsset('wasm','DvvftEPxgCzGbRwiixCoW4FasRWXnos4yh1FKhm4JUE3SPhNfpMEE1lVCBV0wlVf',j.controller.signal)])
+   const w=await stockfishWorker(j)
    if(j!==job)return
-   j.urls=blobs.map(b=>URL.createObjectURL(b))
-   const w=j.worker=new Worker(j.urls[0]+'#'+encodeURIComponent(j.urls[1]))
    const post=s=>w.postMessage(s)
    let info=null
    function next(){

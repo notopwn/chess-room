@@ -46,6 +46,10 @@ nav button{padding:0 5px;font-size:14px;gap:5px}
 @media(max-width:375px){#enginePanel{padding:10px}#enginePanel button{font-size:12px;padding:0 6px}#scores button{font-size:13px}}
 
 #studyBoard{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none}
+.cell.checked::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ef3036cc 12%,#ff394570 48%,transparent 72%);pointer-events:none}
+.checked .piece{filter:drop-shadow(0 0 2px #a11220aa)}
+.checked .piece[fill="#fffdf5"]{fill:#ffd5ce}
+.checked .piece[fill="#26333a"]{fill:#632f36}
 #studyBoard .cell,#studyBoard .piece{cursor:crosshair}
 #studyTools,#pens{display:flex;align-items:center;gap:6px}
 #studyTools{justify-content:space-between;margin-bottom:10px}
@@ -3561,6 +3565,19 @@ function replayGame(r){
  return chess
 }
 const side=c=>c==='w'?'백':'흑'
+// Free placement has no side to move. Test both kings on the displayed board.
+const checkCache=new WeakMap()
+function checkedKings(board){
+ if(checkCache.has(board))return checkCache.get(board)
+ const chess=new Chess(),checked=new Set()
+ chess.clear()
+ for(const [square,[color,type]] of Object.entries(board))chess.put({color,type},square)
+ for(const [square,code] of Object.entries(board)){
+   if(code[1]==='k'&&chess.isAttacked(square,code[0]==='w'?'b':'w'))checked.add(square)
+ }
+ checkCache.set(board,checked)
+ return checked
+}
 // Keep historical marks with their position. Also publish active positions to the room.
 function sharedFrames(){
  return (state.shared||[]).filter(p=>state[p.mode]?.frames[p.at]?.uid===p.uid)
@@ -3801,7 +3818,7 @@ function ink(){
  $('ink').innerHTML=[...marks.values()].map(m=>mark(m)).join('')
 }
 function paint(){
- const f=frame(),legal=[]
+ const f=frame(),legal=[],checked=checkedKings(f.board)
  if(selection&&mode==='game'&&at===last()){
    const chess=replayGame(room())
    for(const m of chess.moves({square:selection,verbose:true}))legal.push(m.to)
@@ -3809,7 +3826,7 @@ function paint(){
  let html=''
  for(let i=0;i<64;i++){
    const s=square(i),p=f.board[s]
-   html+='<div data-s="'+s+'" class="cell '+((i+Math.floor(i/8))%2?'dark ':'')+([f.from,f.to].includes(s)?'last ':'')+(s===selection?'selected ':'')+(legal.includes(s)?'legal':'')+'">'+(i%8?'':'<b>'+s[1]+'</b>')+(i<56?'':'<i>'+s[0]+'</i>')+(p?piece(p):'')+'</div>'
+   html+='<div data-s="'+s+'" class="cell '+(checked.has(s)?'checked ':'')+((i+Math.floor(i/8))%2?'dark ':'')+([f.from,f.to].includes(s)?'last ':'')+(s===selection?'selected ':'')+(legal.includes(s)?'legal':'')+'">'+(i%8?'':'<b>'+s[1]+'</b>')+(i<56?'':'<i>'+s[0]+'</i>')+(p?piece(p):'')+'</div>'
  }
  board.innerHTML=html+'<svg id="ink" viewBox="0 0 800 800"></svg>'
  ink()
@@ -4047,10 +4064,11 @@ function setupScores(){
 }
 function paintStudy(){
  const f=positions[step]||{board:initial()}
+ const checked=checkedKings(f.board)
  let html=''
  for(let i=0;i<64;i++){
    const k=reverse?63-i:i,s=files[k%8]+(8-Math.floor(k/8))
-   html+='<div class="cell '+((i+Math.floor(i/8))%2?'dark ':'')+([f.from,f.to].includes(s)?'last':'')+'">'+(i%8?'':'<b>'+s[1]+'</b>')+(i<56?'':'<i>'+s[0]+'</i>')+(f.board[s]?piece(f.board[s]):'')+'</div>'
+   html+='<div class="cell '+(checked.has(s)?'checked ':'')+((i+Math.floor(i/8))%2?'dark ':'')+([f.from,f.to].includes(s)?'last':'')+'">'+(i%8?'':'<b>'+s[1]+'</b>')+(i<56?'':'<i>'+s[0]+'</i>')+(f.board[s]?piece(f.board[s]):'')+'</div>'
  }
  $('studyBoard').innerHTML=html+'<svg id="studyInk" viewBox="0 0 800 800"></svg>'
  studyInk()

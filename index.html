@@ -45,6 +45,7 @@ nav button{padding:0 5px;font-size:14px;gap:5px}
 @media(max-width:870px){#studySide{display:contents}#study.importing .studyLeft{display:none}#credit{margin:12px}#studyMoves{margin-top:10px;flex:unset}#scores{max-height:245px}#plot{height:55px}#studyBoard{border-radius:8px}#notation{font-size:16px}}
 @media(max-width:375px){#enginePanel{padding:10px}#enginePanel button{font-size:12px;padding:0 6px}#scores button{font-size:13px}}
 
+#reviewGame{width:100%;margin-top:8px}
 #studyBoard{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none}
 .cell.checked::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ef3036cc 12%,#ff394570 48%,transparent 72%);pointer-events:none}
 .checked .piece{filter:drop-shadow(0 0 2px #a11220aa)}
@@ -65,7 +66,7 @@ nav button{padding:0 5px;font-size:14px;gap:5px}
 <header><span id="logo"></span><strong>Pair Chess</strong><span id="net">연결 중</span><button id="invite" class="primary" data-i="link">친구 초대</button></header>
 <main><div><div id="board" aria-label="공유 체스판"></div><footer><button hidden id="source"></button><span class="desktop">왼쪽 드래그로 이동 · 우클릭으로 칸 표시 · 우클릭 드래그로 화살표</span><span class="mobile">길게 눌러 칸 표시 · 그대로 끌어 화살표</span><button id="flip" data-i="flip">판 뒤집기</button></footer></div>
 <aside><nav><button id="practice" data-i="board">연습 모드</button><button id="game" data-i="swords">게임 모드</button><button id="analysis" data-i="chart">분석</button></nav>
-<section id="seats" hidden><h3>진영 선택<small class="push">다시 누르면 관전</small></h3><div class="row equal"><button id="w"></button><button id="b"></button></div></section>
+<section id="seats" hidden><h3>진영 선택<small class="push">다시 누르면 관전</small></h3><div class="row equal"><button id="w"></button><button id="b"></button></div><button id="reviewGame" data-i="chart" class="primary" hidden>이 대국 함께 분석하기</button></section>
 <section id="tools"><h3 data-i="pen">보드 도구<button class="push" id="reset" data-i="reset">처음부터</button></h3>
 <div class="row equal"><button id="move" data-i="move">기물 이동</button><button id="draw" data-i="arrow">표시하기</button><button id="again" class="mobile">초기화</button></div>
 <div id="palette" class="row"><button id="erase" data-i="erase">표시 지우기</button></div></section>
@@ -3714,6 +3715,8 @@ function processAction(a,id,c){
    if(mode===a.mode){at=last();selection='';cancel()}
  }
  broadcast();render()
+ // Only the host starts the study, once for the accepted final move.
+ if(a.type==='move'&&a.mode==='game'&&state.game.result)startGameStudy()
 }
 function send(type,extra={}){
  const a={type,mode,at,id:room().id,uid:frame().uid,head:room().frames.at(-1).uid,...extra}
@@ -3853,6 +3856,7 @@ function render(){
  if(promotionDialog.open&&promotionDialog.dataset.uid!==frame().uid)promotionDialog.close()
  board.classList.toggle('reviewing',at<last())
  const game=mode==='game',s=room().seats
+ $('reviewGame').hidden=!game||!room().result
  for(const id of ['practice','game','move','draw'])$(id).classList.toggle('active',!studyOpen&&[mode,draw?'draw':'move'].includes(id))
  $('seats').hidden=!game
  for(const c of ['w','b']){
@@ -4130,8 +4134,23 @@ function studySnapshot(c){
  if(!shared)return c.send({type:'study',kind:'empty'})
  c.send({type:'study',kind:'snapshot',data:shared,at:step})
 }
+function startGameStudy(){
+ const game=state.game
+ if(!game.result)return
+ if(shared?.gameId===game.id)return openStudy()
+ sendStudy('finishedGame',{gameId:game.id})
+}
+$('reviewGame').onclick=startGameStudy
 function routeStudy(a,author){
- if(a.kind==='start'){
+ if(a.kind==='finishedGame'){
+   const game=state.game
+   if(!game.result||game.id!==a.gameId||shared?.gameId===game.id)return
+   const count=game.frames.length-1
+   const data={id:crypto.randomUUID(),gameId:game.id,owner:me,
+     pgn:replayGame(game).pgn(),title:game.result+' · '+count+'수',
+     depth:14,marks:{},scores:[],running:true}
+   a={type:'study',kind:'snapshot',data,at:count,openGame:true}
+ }else if(a.kind==='start'){
    if(typeof a.pgn!=='string'||a.pgn.length>1000000||typeof a.title!=='string'||![10,14,18].includes(a.depth))return
    const data={id:crypto.randomUUID(),owner:author,pgn:a.pgn,title:a.title.slice(0,180),depth:a.depth,marks:{},scores:[],running:true}
    a={type:'study',kind:'snapshot',data,at:0}
@@ -4203,7 +4222,11 @@ function applyStudy(a){
    else if(!shared.running)finish('일시 정지')
    else if(shared.owner===me)analyse()
    else $('stopStudy').hidden=true
-   if(!studyOpen){$('analysis').classList.add('available');toast('공유 기보가 도착했어요. 분석 탭에서 확인하세요.')}
+   if(a.openGame&&mode==='game'&&!studyOpen){
+     reverse=flip
+     openStudy()
+     toast(data.title+' · 공동 분석을 시작합니다')
+   }else if(!studyOpen){$('analysis').classList.add('available');toast('공유 기보가 도착했어요. 분석 탭에서 확인하세요.')}
    return true
  }
  if(!shared||a.id!==shared.id)return false

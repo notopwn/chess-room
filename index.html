@@ -18,16 +18,75 @@ aside{width:350px;display:flex;flex-direction:column;gap:16px;height:var(--size)
 #source{color:#16594f;background:#dcece4;font-size:13px;padding:0 9px}
 #source:not([hidden])~span{display:none!important}
 #board.reviewing::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:rgba(246,246,241,.19);-webkit-backdrop-filter:blur(.7px);backdrop-filter:blur(.7px)}
+nav button{padding:0 5px;font-size:14px;gap:5px}
+@media(max-width:380px){nav button{font-size:13px}nav button svg{width:15px}}
+.studyLeft{width:var(--size);min-width:0}
+#studyBoard{position:relative;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);background:#ececdb;aspect-ratio:1;overflow:hidden;border-radius:12px;container-type:inline-size;user-select:none}
+#studyBoard *{cursor:default}#studyBoard>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#studySide{gap:12px;min-height:550px;height:calc(var(--size) + 125px)}
+#players{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#turnBoard{font-size:13px;padding:0 4px}
+#notation{font:15px/1.55 Consolas,monospace;padding:12px;border-radius:10px;border:1px solid #cdd8d2;resize:vertical;width:100%;height:clamp(130px,23vh,260px);background:#fafbf9;color:inherit}
+#level{border:1px solid #d9e0db;background:white;padding:8px;border-radius:8px;color:inherit;font:inherit}
+#pgnError,.loss{color:#b43723!important}
+#credit{text-align:center;font-size:12px}#credit a{color:inherit}
+#enginePanel{padding:13px 15px;gap:9px}#enginePanel .row{gap:8px}
+#enginePanel button{background:#eff4f0;min-height:34px;font-size:13px;padding:0 9px}
+#newStudy{margin-left:auto}#stopStudy:not([hidden])+#newStudy{margin-left:0}#progress{accent-color:#237963;width:100%;height:7px}
+#score{padding:10px;background:#193b36;color:white;border-radius:9px;font-size:18px;text-align:center;min-width:66px}
+#compare{display:block;margin-top:4px}#line{font-size:14px;line-height:1.5;color:#18634e;overflow-wrap:anywhere}
+#studyMoves{flex:1;min-height:170px;padding:12px;gap:10px}
+#scores{overflow:auto;flex:1;scrollbar-width:thin;min-height:65px}
+#scores>div{display:grid;grid-template-columns:13% 43.5% 43.5%;align-items:center;border-bottom:1px solid #e9ece9}
+#scores button{padding:0 6px;min-height:36px;font:600 14px Arial;justify-content:space-between;gap:2px}
+#scores small{font-size:12px}#scores em{font-style:normal;color:#667974;font-size:12px;text-align:center}
+#legend{font-size:12px}#plotBox{font-size:14px}#plot{height:78px;width:100%;border-radius:8px;background:#223934;margin-top:6px;cursor:crosshair;touch-action:pan-y}
+@media(min-width:871px){#study{--size:min(650px,calc(100vw - 396px),max(465px,100dvh - 270px))}}
+@media(max-width:870px){#studySide{display:contents}#study.importing .studyLeft{display:none}#credit{margin:12px}#studyMoves{margin-top:10px;flex:unset}#scores{max-height:245px}#plot{height:55px}#studyBoard{border-radius:8px}#notation{font-size:16px}}
+@media(max-width:375px){#enginePanel{padding:10px}#enginePanel button{font-size:12px;padding:0 6px}#scores button{font-size:13px}}
 </style>
 <header><span id="logo"></span><strong>Pair Chess</strong><span id="net">연결 중</span><button id="invite" class="primary" data-i="link">친구 초대</button></header>
 <main><div><div id="board" aria-label="공유 체스판"></div><footer><button hidden id="source"></button><span class="desktop">왼쪽 드래그로 이동 · 우클릭으로 칸 표시 · 우클릭 드래그로 화살표</span><span class="mobile">길게 눌러 칸 표시 · 그대로 끌어 화살표</span><button id="flip" data-i="flip">판 뒤집기</button></footer></div>
-<aside><nav><button id="practice" data-i="board">연습 모드</button><button id="game" data-i="swords">게임 모드</button></nav>
+<aside><nav><button id="practice" data-i="board">연습 모드</button><button id="game" data-i="swords">게임 모드</button><button id="analysis" data-i="chart">분석</button></nav>
 <section id="seats" hidden><h3>진영 선택<small class="push">다시 누르면 관전</small></h3><div class="row equal"><button id="w"></button><button id="b"></button></div></section>
 <section id="tools"><h3 data-i="pen">보드 도구<button class="push" id="reset" data-i="reset">처음부터</button></h3>
 <div class="row equal"><button id="move" data-i="move">기물 이동</button><button id="draw" data-i="arrow">표시하기</button><button id="again" class="mobile">초기화</button></div>
 <div id="palette" class="row"><button id="erase" data-i="erase">표시 지우기</button></div></section>
 <section id="log"><h3 data-i="book">기보<span id="status"></span></h3><div id="history"></div><div class="row equal"><button id="start" title="처음" data-i="start"></button><button id="prev" title="이전 수 (←)" data-i="prev"></button><button id="next" title="다음 수 (→)" data-i="next"></button><button id="end" title="최신 수" data-i="end"></button></div></section>
 </aside></main><button hidden id="join">방 코드로 참가</button><div id="notice" hidden role="status"></div><dialog id="promote" aria-labelledby="promotionTitle"><h3 id="promotionTitle">폰 승급</h3><div id="choices"></div><button id="cancelPromotion">취소</button></dialog>
+<main id="study" hidden>
+<div class="studyLeft">
+<div id="studyBoard" aria-label="분석 체스판"></div>
+<footer><span id="players">개인 분석 · PGN은 이 기기에서만 처리됩니다</span><button id="turnBoard" data-i="flip">판 뒤집기</button></footer>
+<div id="plotBox" hidden><div class="row"><b>평가 변화</b><small class="push">백 우세 ↑ · 흑 우세 ↓</small></div><svg id="plot" aria-label="평가 그래프에서 원하는 수 선택" viewBox="0 0 600 80" preserveAspectRatio="none"></svg></div>
+</div>
+<aside id="studySide">
+<section id="importPanel">
+<h3 data-i="book">PGN 경기 분석</h3>
+<label for="notation">한 경기의 기보를 붙여 넣으세요.</label>
+<textarea id="notation" spellcheck="false" placeholder='[White "Player 1"]&#10;[Black "Player 2"]&#10;&#10;1. e4 e5 2. Nf3 Nc6 ...'></textarea>
+<div class="row equal"><button id="example">예시 기보</button><button id="loadPgn">PGN 파일 열기</button><input type="file" id="pgnFile" accept=".pgn,.txt" hidden></div>
+<div class="row"><label for="level">분석 깊이</label><select id="level" class="push"><option value="10">빠르게 · 최대 10</option><option value="14" selected>기본 · 최대 14</option><option value="18">정밀 · 최대 18</option></select></div>
+<small id="pgnError" role="alert" hidden></small>
+<button class="primary" id="run">분석 시작</button>
+<button id="backStudy" hidden>기존 분석으로 돌아가기</button>
+<small>첫 분석 시 엔진 약 1.9 MB를 불러옵니다. 변형 수순은 제외하고 실제로 둔 수만 분석합니다.</small>
+</section>
+<section id="enginePanel" hidden>
+<div class="row"><b id="runState" role="status">분석 준비</b><button class="push" id="stopStudy">중지</button><button id="newStudy">PGN 입력</button></div>
+<progress id="progress" value="0" max="1"></progress>
+<div class="row"><b id="score">—</b><div><b id="played"></b><small id="compare"></small></div></div>
+<div id="line"></div>
+<small id="matches" hidden></small>
+<button id="critical" hidden></button>
+</section>
+<section id="studyMoves" hidden>
+<div class="row equal"><button id="sFirst" title="처음" data-i="start"></button><button id="sPrev" title="이전 수" data-i="prev"></button><button id="sNext" title="다음 수" data-i="next"></button><button id="sEnd" title="마지막" data-i="end"></button></div>
+<div id="scores"></div>
+<small id="legend">백 기준 평가 · 초록 화살표는 다음 추천 수</small>
+</section>
+<small id="credit"><a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener noreferrer">Stockfish.js 19 Lite · 소스</a> · <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GPLv3</a></small>
+</aside></main>
 <!--Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
 
 (The MIT License)
@@ -3452,6 +3511,7 @@ class Chess {
 
 const $=id=>document.getElementById(id)
 const paths={
+ chart:'M3 3v18h18M6 16l5-6 4 3 6-9',
  link:'M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2',
  flip:'M3 9a9 9 0 0 1 16-3l2 3m0-6v6h-6M21 15a9 9 0 0 1-16 3l-2-3m0 6v-6h6',
  board:'M3 3h18v18H3zM9 3v18m6 0V3M3 9h18M3 15h18',swords:'M3 3l4 1 14 17M3 3l1 4 14 14M14 20l6-6M3 21l6-6m6-6 6-6-1 4-4 4M4 14l6 6',
@@ -3697,9 +3757,9 @@ const board=$('board'),files='abcdefgh'
 let timer
 function toast(t){clearTimeout(timer);$('notice').hidden=false;$('notice').textContent=t;timer=setTimeout(()=>$('notice').hidden=true,2200)}
 function square(i){if(flip)i=63-i;return files[i%8]+(8-Math.floor(i/8))}
-function xy(s){let x=files.indexOf(s[0]),y=8-Number(s[1]);return [(flip?7-x:x)*100+50,(flip?7-y:y)*100+50]}
-function mark({from,to,color}){
- const [x,y]=xy(from),[u,v]=xy(to),c=colors[color]
+function xy(s,inverted=flip){let x=files.indexOf(s[0]),y=8-Number(s[1]);return [(inverted?7-x:x)*100+50,(inverted?7-y:y)*100+50]}
+function mark({from,to,color},inverted=flip){
+ const [x,y]=xy(from,inverted),[u,v]=xy(to,inverted),c=colors[color]
  if(from===to)return `<rect x="${x-46}" y="${y-46}" width="92" height="92" rx="9" fill="${c}" fill-opacity=".42" stroke="${c}" stroke-width="6"/>`
  const l=Math.hypot(u-x,v-y)-6
  return `<path transform="translate(${x} ${y}) rotate(${Math.atan2(v-y,u-x)*180/Math.PI})" fill="${c}" opacity=".86" d="M0 -10H${l-39}v-19L${l} 0l-39 29V10H0a10 10 0 0 1 0-20"/>`
@@ -3720,7 +3780,7 @@ function ink(){
    for(const m of f.marks)marks.set(m.from+m.to,m)
  for(const m of previews.values())marks.set(m.from+m.to,m)
  if(g?.draw&&g.to)marks.set(g.from+g.to,{...g,color})
- $('ink').innerHTML=[...marks.values()].map(mark).join('')
+ $('ink').innerHTML=[...marks.values()].map(m=>mark(m)).join('')
 }
 function paint(){
  const f=frame(),legal=[]
@@ -3758,7 +3818,7 @@ function render(){
  if(promotionDialog.open&&promotionDialog.dataset.uid!==frame().uid)promotionDialog.close()
  board.classList.toggle('reviewing',at<last())
  const game=mode==='game',s=room().seats
- for(const id of ['practice','game','move','draw'])$(id).classList.toggle('active',[mode,draw?'draw':'move'].includes(id))
+ for(const id of ['practice','game','move','draw'])$(id).classList.toggle('active',!studyOpen&&[mode,draw?'draw':'move'].includes(id))
  $('seats').hidden=!game
  for(const c of ['w','b']){
    const mine=s[c]===me
@@ -3789,11 +3849,11 @@ function navigate(action){
 $('history').onclick=e=>{if(e.target.dataset.step)navigate({target:+e.target.dataset.step})}
 $('prev').onclick=()=>navigate({delta:-1});$('next').onclick=()=>navigate({delta:1})
 $('start').onclick=()=>navigate({target:0});$('end').onclick=()=>navigate({target:last()})
-window.onkeydown=e=>{if($('promote').open)return
+window.onkeydown=e=>{if(studyOpen)return studyKey(e);if($('promote').open)return
  const cmd={ArrowLeft:'prev',ArrowRight:'next',ArrowUp:'start',ArrowDown:'end'}[e.key]
  if(cmd){e.preventDefault();$(cmd).onclick()}
 }
-for(const m of ['game','practice'])$(m).onclick=()=>{mode=m;draw=false;flip=m==='game'&&room().seats.b===me;go(cursor(m))}
+for(const m of ['game','practice'])$(m).onclick=()=>{leaveStudy();mode=m;draw=false;flip=m==='game'&&room().seats.b===me;go(cursor(m))}
 for(const c of ['w','b'])$(c).onclick=()=>{flip=c==='b'&&room().seats[c]!==me;go(at);send('seat',{c})}
 $('flip').onclick=()=>{flip=!flip;go(at)}
 $('erase').onclick=()=>send('clear')
@@ -3868,9 +3928,272 @@ board.onpointerup=e=>{
  if(promotes(p,to))return choosePromotion(from,to,p)
  send('move',{from,to})
 }
+
+
+
+
+// Private study never enters the shared PeerJS state.
+const study=$('study'),play=document.querySelector('main'),nav=play.querySelector('nav')
+let positions=[],step=0,reverse=false,studyOpen=false,job=null,done=0,depth=14
+function openStudy(){
+ studyOpen=true
+ cancel()
+ $('studySide').prepend(nav)
+ play.hidden=true;study.hidden=false
+ $('invite').hidden=true;$('net').hidden=true
+ for(const b of nav.children)b.classList.toggle('active',b.id==='analysis')
+ inputPanel(!positions.length)
+ showStep(step)
+}
+function leaveStudy(){
+ if(!studyOpen)return
+ studyOpen=false
+ play.querySelector('aside').prepend(nav)
+ study.hidden=true;play.hidden=false;$('invite').hidden=false;$('net').hidden=false
+ $('analysis').classList.remove('active')
+}
+$('analysis').onclick=openStudy
+function inputPanel(open){
+ study.classList.toggle('importing',open)
+ $('importPanel').hidden=!open
+ $('enginePanel').hidden=$('studyMoves').hidden=$('plotBox').hidden=open
+ $('backStudy').hidden=!positions.length
+}
+$('example').onclick=()=>{$('notation').value='[White "White"]\n[Black "Black"]\n[Result "1-0"]\n\n1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0';$('pgnError').hidden=true}
+$('loadPgn').onclick=()=>$('pgnFile').click()
+function inputError(s){$('pgnError').textContent=s;$('pgnError').hidden=false}
+$('pgnFile').onchange=async e=>{
+ const file=e.target.files[0];e.target.value=''
+ if(!file)return
+ if(file.size>1000000)return inputError('1 MB 이하의 PGN 파일을 선택해 주세요.')
+ try{$('notation').value=await file.text();$('pgnError').hidden=true}catch{inputError('파일을 읽지 못했습니다.')}
+}
+$('newStudy').onclick=()=>inputPanel(true)
+$('backStudy').onclick=()=>{inputPanel(false);showStep(step)}
+function parseStudy(){
+ const text=$('notation').value.replace(/^\uFEFF/,'').trim()
+ if(!text)return inputError('PGN을 입력하거나 예시 기보를 선택해 주세요.')
+ if(text.length>1000000|| (text.match(/^\[Event\s/gm)||[]).length>1)return inputError('한 경기의 PGN만 입력해 주세요.')
+ const chess=new Chess()
+ try{
+   chess.loadPgn(text)
+   const moves=chess.history({verbose:true})
+   if(!moves.length)return inputError('기보에서 수를 찾지 못했습니다.')
+   const start=moves[0].before
+   const replay=new Chess(start)
+   if(replay.board().flat().filter(Boolean).length>32||replay.isAttacked(replay.board().flat().find(p=>p?.type==='k'&&p.color!==replay.turn()).square,replay.turn()))throw Error('invalid start')
+   const list=[]
+   function capture(m){
+     const fen=replay.fen(),board={}
+     for(const p of replay.board().flat())if(p)board[p.square]=p.color+p.type
+     const mate=replay.isCheckmate(),draw=!mate&&replay.isDraw()
+     list.push({fen,board,turn:replay.turn(),san:m?.san,uci:m?.lan,from:m?.from,to:m?.to,
+       number:m?m.before.split(' ')[5]:null,player:m?.color,terminal:mate?'체크메이트':draw?'무승부':'',
+       score:mate?(replay.turn()==='w'?-10000:10000):draw?0:null})
+   }
+   capture()
+   for(const m of moves){replay.move(m.san);capture(m)}
+   const h=chess.getHeaders(),name=(k,d)=>h[k]&&h[k]!=='?'?h[k]:d
+   $('players').textContent=name('White','백')+'  vs  '+name('Black','흑')+'  ·  '+moves.length+'수'
+   return list
+ }catch{return inputError('PGN을 읽을 수 없습니다. 수순과 시작 위치를 확인해 주세요.')}
+}
+function grade(i){
+ const f=positions[i],prev=positions[i-1]
+ if(!prev||f.score===null||prev.score===null||prev.best===f.uci)return 0
+ return Math.max(0,(prev.score-f.score)*(f.player==='w'?1:-1))
+}
+function labelScore(f){
+ if(f.score===null)return '…'
+ if(f.terminal==='체크메이트')return f.score>0?'1–0':'0–1'
+ if(f.mate)return (f.score>0?'+':'−')+'M'+Math.abs(f.mate)
+ return (f.score>0?'+':'')+(f.score/100).toFixed(2)
+}
+function setupScores(){
+ $('scores').replaceChildren()
+ let row
+ positions.forEach((f,i)=>{
+   if(!i)return
+   if(!row||f.player==='w'){
+     row=document.createElement('div')
+     const no=document.createElement('em');no.textContent=f.number+'.';row.append(no)
+     if(f.player==='b')row.append(document.createElement('span'))
+     $('scores').append(row)
+   }
+   const b=document.createElement('button')
+   b.textContent=f.san;b.onclick=()=>showStep(i)
+   f.badge=document.createElement('small');f.badge.textContent='…'
+   f.button=b;b.append(f.badge);row.append(b)
+ })
+}
+function paintStudy(){
+ const f=positions[step]||{board:initial()}
+ let html=''
+ for(let i=0;i<64;i++){
+   const k=reverse?63-i:i,s=files[k%8]+(8-Math.floor(k/8))
+   html+='<div class="cell '+((i+Math.floor(i/8))%2?'dark ':'')+([f.from,f.to].includes(s)?'last':'')+'">'+(i%8?'':'<b>'+s[1]+'</b>')+(i<56?'':'<i>'+s[0]+'</i>')+(f.board[s]?piece(f.board[s]):'')+'</div>'
+ }
+ if(f.best)html+='<svg viewBox="0 0 800 800">'+mark({from:f.best.slice(0,2),to:f.best.slice(2,4),color:2},reverse)+'</svg>'
+ $('studyBoard').innerHTML=html
+}
+function showStep(n,scroll=true){
+ step=Math.max(0,Math.min(n,positions.length-1))
+ if(scroll||step===done-1)paintStudy()
+ if(!positions.length)return
+ const f=positions[step],before=positions[step-1]
+ $('sFirst').disabled=$('sPrev').disabled=!step
+ $('sNext').disabled=$('sEnd').disabled=step===positions.length-1
+ $('scores').querySelector('.current')?.classList.remove('current')
+ if(f.button){
+   f.button.classList.add('current')
+   const list=$('scores')
+   if(scroll)list.scrollTop+=f.button.getBoundingClientRect().top-list.getBoundingClientRect().top-list.clientHeight/2+18
+ }else if(scroll)$('scores').scrollTop=0
+ $('score').textContent=labelScore(f)
+ $('played').textContent=step?f.number+(f.player==='w'?'. ':'... ')+f.san+(f.terminal?' · '+f.terminal:''):'시작 위치'
+ $('compare').textContent=before?.best?(before.best===f.uci?'엔진 추천 수와 일치':'추천 '+before.pv[0]+' · '+labelScore(before)+' → '+labelScore(f)):'백 기준 평가'
+ $('line').textContent=f.terminal?f.terminal:f.pv?.length?side(f.turn)+' 추천  '+f.pv.join('  ')+(f.depth?'  · 깊이 '+f.depth:''):'추천 수 대기 중'
+ const max=positions.length-1
+ let points='',x=0
+ for(let i=0;i<done;i++){x=600*i/max;points+=' L'+x+' '+(40-37*Math.tanh(positions[i].score/250))}
+ $('plot').innerHTML=(points?'<path fill="#e9f3e9" d="M0 80'+points+' L'+x+' 80Z"/>':'')+'<path d="M0 40H600" stroke="#8ba99d" stroke-dasharray="4 4"/><path d="M'+Math.max(2,Math.min(598,600*step/max))+' 0v80" stroke="#fa8837" stroke-width="4"/>'
+}
+$('plot').onclick=e=>{const b=$('plot').getBoundingClientRect();showStep(Math.round((e.clientX-b.left)/b.width*(positions.length-1)))}
+$('sFirst').onclick=()=>showStep(0);$('sEnd').onclick=()=>showStep(positions.length-1)
+$('sPrev').onclick=()=>showStep(step-1);$('sNext').onclick=()=>showStep(step+1)
+$('turnBoard').onclick=()=>{reverse=!reverse;paintStudy()}
+function studyKey(e){
+ if(!$('importPanel').hidden||e.altKey||e.ctrlKey||e.metaKey)return
+ const target={ArrowLeft:'sPrev',ArrowRight:'sNext',ArrowUp:'sFirst',ArrowDown:'sEnd'}[e.key]
+ if(target){e.preventDefault();$(target).click()}
+}
+
+// Stockfish.js 19 Lite, single-thread build, GPLv3. Pinned external assets.
+async function engineAsset(ext,hash,signal){
+ const path='stockfish@19.0.2/bin/stockfish-19-lite-single.'+ext
+ for(const base of ['https://unpkg.com/','https://cdn.jsdelivr.net/npm/']){
+   try{
+     const r=await fetch(base+path,{integrity:'sha384-'+hash,signal,referrerPolicy:'no-referrer'})
+     if(r.ok)return new Blob([await r.arrayBuffer()],{type:ext==='js'?'text/javascript':'application/wasm'})
+   }catch(e){if(signal.aborted)throw e}
+ }
+ throw Error('engine download')
+}
+function finish(msg,failed=false){
+ if(job){
+   clearTimeout(job.timer);job.controller.abort()
+   job.worker?.terminate()
+   job.urls.forEach(url=>URL.revokeObjectURL(url))
+   job=null
+ }
+ $('runState').textContent=msg
+ $('stopStudy').hidden=done===positions.length
+ $('stopStudy').textContent=failed?'재시도':'계속'
+ if(done===positions.length){
+   const stats=['w','b'].map(c=>{
+     let total=0,matches=0
+     positions.forEach((f,i)=>{
+       if(f.player!==c||!positions[i-1]?.best)return
+       total++;if(f.uci===positions[i-1].best)matches++
+     })
+     return side(c)+' '+matches+'/'+total
+   })
+   $('matches').hidden=false
+   $('matches').textContent='추천 수 일치  ·  '+stats.join('  ·  ')
+ }
+ if(failed)$('line').textContent='엔진 연결을 확인한 뒤 다시 시도해 주세요.'
+}
+function updateStudy(){
+ let worst=0
+ for(let i=1;i<done;i++){
+   if(grade(i)>grade(worst))worst=i
+ }
+ $('critical').hidden=!worst||grade(worst)<80
+ if(worst){
+   const f=positions[worst]
+   $('critical').textContent='가장 큰 실수 후보 · '+f.number+(f.player==='w'?'. ':'... ')+f.san+' 보기'
+   $('critical').onclick=()=>showStep(worst)
+ }
+ $('progress').value=done
+ $('runState').textContent='분석 중 '+done+' / '+positions.length
+ if(studyOpen&&$('importPanel').hidden)showStep(step,false)
+}
+function pvLine(f,uci){
+ const chess=new Chess(f.fen),line=[]
+ for(const m of uci.slice(0,5)){
+   try{line.push(chess.move({from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]}).san)}catch{break}
+ }
+ return line
+}
+async function analyse(){
+ const j=job={urls:[],controller:new AbortController()}
+ function fail(){if(j===job)finish('분석 실패',true)}
+ function watchdog(ms){clearTimeout(j.timer);j.timer=setTimeout(fail,ms)}
+ $('stopStudy').hidden=false;$('stopStudy').textContent='중지'
+ $('runState').textContent='엔진 로딩 중'
+ watchdog(45000)
+ try{
+   const blobs=await Promise.all([
+     engineAsset('js','wqfh5aabHNdE3A9Qn1PfZ8ibKwAiR1Fl6PycOpJjJcUSPEsNdI5/XGmbs0HtYgpo',j.controller.signal),
+     engineAsset('wasm','DvvftEPxgCzGbRwiixCoW4FasRWXnos4yh1FKhm4JUE3SPhNfpMEE1lVCBV0wlVf',j.controller.signal)])
+   if(j!==job)return
+   j.urls=blobs.map(b=>URL.createObjectURL(b))
+   const w=j.worker=new Worker(j.urls[0]+'#'+encodeURIComponent(j.urls[1]))
+   const post=s=>w.postMessage(s)
+   let info=null
+   function complete(){
+     const f=positions[done]
+     if(f.badge){
+       f.badge.textContent=labelScore(f)
+       f.badge.classList.toggle('loss',grade(done)>=100)
+     }
+     done++
+   }
+   function next(){
+     while(done<positions.length&&positions[done].terminal)complete()
+     updateStudy()
+     if(done===positions.length)return finish('분석 완료 · '+(done-1)+'수')
+     info=null
+     watchdog(20000)
+     const history=positions.slice(1,done+1).map(f=>f.uci).join(' ')
+     post('position fen '+positions[0].fen+(history?' moves '+history:''))
+     post('go depth '+depth+' movetime '+({10:160,14:450,18:1700})[depth])
+   }
+   w.onerror=fail
+   w.onmessage=e=>{
+     if(j!==job||typeof e.data!=='string')return
+     const line=e.data.trim()
+     if(line==='uciok'){post('setoption name Hash value 16');post('ucinewgame');post('isready');return}
+     if(line==='readyok')return next()
+     if(line.startsWith('info depth ')){
+       const score=line.match(/ score (cp|mate) (-?\d+)/),pv=line.split(' pv ')[1]
+       if(score&&pv&&!/bound /.test(line))info={type:score[1],n:+score[2],depth:+line.split(' ')[2],moves:pv.split(/\s+/)}
+     }
+     if(line.startsWith('bestmove ')){
+       if(!info)return fail()
+       const f=positions[done],sign=f.turn==='w'?1:-1
+       f.best=line.split(' ')[1];f.depth=info.depth
+       f.mate=info.type==='mate'?sign*info.n:0
+       f.score=f.mate?Math.sign(f.mate)*(10000-Math.abs(f.mate)):sign*info.n
+       f.pv=pvLine(f,f.best===info.moves[0]?info.moves:[f.best])
+       complete();next()
+     }
+   }
+   post('uci')
+ }catch{fail()}
+}
+$('stopStudy').onclick=()=>job?finish('일시 정지 · '+done+'/'+positions.length):analyse()
+$('run').onclick=()=>{
+ const list=parseStudy()
+ if(!list)return
+ if(job)finish('중지')
+ $('pgnError').hidden=true
+ positions=list;done=0;depth=+$('level').value;reverse=false
+ $('matches').hidden=true;$('progress').max=list.length;$('progress').value=0;$('critical').hidden=true
+ setupScores();inputPanel(false);showStep(0);analyse()
+}
+
 render();connect(false)
-
-
 
 })()
 </script>

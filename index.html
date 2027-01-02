@@ -44,6 +44,19 @@ nav button{padding:0 5px;font-size:14px;gap:5px}
 @media(min-width:871px){#study{--size:min(650px,calc(100vw - 396px),max(465px,100dvh - 270px))}}
 @media(max-width:870px){#studySide{display:contents}#study.importing .studyLeft{display:none}#credit{margin:12px}#studyMoves{margin-top:10px;flex:unset}#scores{max-height:245px}#plot{height:55px}#studyBoard{border-radius:8px}#notation{font-size:16px}}
 @media(max-width:375px){#enginePanel{padding:10px}#enginePanel button{font-size:12px;padding:0 6px}#scores button{font-size:13px}}
+
+#studyBoard{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none}
+#studyBoard .cell,#studyBoard .piece{cursor:crosshair}
+#studyTools,#pens{display:flex;align-items:center;gap:6px}
+#studyTools{justify-content:space-between;margin-bottom:10px}
+#studyTools button{min-height:36px;font-size:13px}
+#studyErase{background:#e6ece7}
+#pens .swatch{width:34px;padding:0;border-radius:50%;background:radial-gradient(circle,var(--color) 46%,transparent 49%)}
+#pens .swatch[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--color)}
+#analysis.available:after{content:'';width:7px;height:7px;border-radius:50%;background:#e57629}
+#studySide{height:calc(var(--size) + 174px)}
+@media(min-width:871px){#study{--size:min(650px,calc(100vw - 396px),max(435px,100dvh - 310px))}}
+@media(max-width:380px){#pens{gap:2px}#studyTools button{font-size:12px}}
 </style>
 <header><span id="logo"></span><strong>Pair Chess</strong><span id="net">연결 중</span><button id="invite" class="primary" data-i="link">친구 초대</button></header>
 <main><div><div id="board" aria-label="공유 체스판"></div><footer><button hidden id="source"></button><span class="desktop">왼쪽 드래그로 이동 · 우클릭으로 칸 표시 · 우클릭 드래그로 화살표</span><span class="mobile">길게 눌러 칸 표시 · 그대로 끌어 화살표</span><button id="flip" data-i="flip">판 뒤집기</button></footer></div>
@@ -57,18 +70,19 @@ nav button{padding:0 5px;font-size:14px;gap:5px}
 <main id="study" hidden>
 <div class="studyLeft">
 <div id="studyBoard" aria-label="분석 체스판"></div>
-<footer><span id="players">개인 분석 · PGN은 이 기기에서만 처리됩니다</span><button id="turnBoard" data-i="flip">판 뒤집기</button></footer>
-<div id="plotBox" hidden><div class="row"><b>평가 변화</b><small class="push">백 우세 ↑ · 흑 우세 ↓</small></div><svg id="plot" aria-label="평가 그래프에서 원하는 수 선택" viewBox="0 0 600 80" preserveAspectRatio="none"></svg></div>
+<footer><span id="players">공동 분석 · 복기 위치와 표시를 공유합니다</span><button id="turnBoard" data-i="flip">판 뒤집기</button></footer>
+<div id="studyTools" hidden><span id="pens"></span><button id="studyErase" data-i="erase">표시 지우기</button></div>
+<div id="plotBox"  hidden><div class="row"><b>평가 변화</b><small class="push">백 우세 ↑ · 흑 우세 ↓</small></div><svg id="plot" aria-label="평가 그래프에서 원하는 수 선택" viewBox="0 0 600 80" preserveAspectRatio="none"></svg></div>
 </div>
 <aside id="studySide">
 <section id="importPanel">
 <h3 data-i="book">PGN 경기 분석</h3>
-<label for="notation">한 경기의 기보를 붙여 넣으세요.</label>
+<label for="notation">한 경기의 PGN을 붙여 넣으세요. 시작하면 방에 선수 이름, 수순, 평가가 공유됩니다.</label>
 <textarea id="notation" spellcheck="false" placeholder='[White "Player 1"]&#10;[Black "Player 2"]&#10;&#10;1. e4 e5 2. Nf3 Nc6 ...'></textarea>
 <div class="row equal"><button id="example">예시 기보</button><button id="loadPgn">PGN 파일 열기</button><input type="file" id="pgnFile" accept=".pgn,.txt" hidden></div>
 <div class="row"><label for="level">분석 깊이</label><select id="level" class="push"><option value="10">빠르게 · 최대 10</option><option value="14" selected>기본 · 최대 14</option><option value="18">정밀 · 최대 18</option></select></div>
 <small id="pgnError" role="alert" hidden></small>
-<button class="primary" id="run">분석 시작</button>
+<button class="primary" id="run">공유 분석 시작</button>
 <button id="backStudy" hidden>기존 분석으로 돌아가기</button>
 <small>첫 분석 시 엔진 약 1.9 MB를 불러옵니다. 변형 수순은 제외하고 실제로 둔 수만 분석합니다.</small>
 </section>
@@ -83,7 +97,7 @@ nav button{padding:0 5px;font-size:14px;gap:5px}
 <section id="studyMoves" hidden>
 <div class="row equal"><button id="sFirst" title="처음" data-i="start"></button><button id="sPrev" title="이전 수" data-i="prev"></button><button id="sNext" title="다음 수" data-i="next"></button><button id="sEnd" title="마지막" data-i="end"></button></div>
 <div id="scores"></div>
-<small id="legend">백 기준 평가 · 초록 화살표는 다음 추천 수</small>
+<small id="legend">백 기준 평가 · 초록 화살표는 엔진 추천 수</small>
 </section>
 <small id="credit"><a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener noreferrer">Stockfish.js 19 Lite · 소스</a> · <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer">GPLv3</a></small>
 </aside></main>
@@ -3666,7 +3680,7 @@ function receive(packet){
  render()
 }
 function broadcast(){
- const packet={state,count:clients.size+1,review:true,preview:true}
+ const packet={state,count:clients.size+1,study:true,review:true,preview:true}
  for(const c of clients.values())if(c.open)c.send(packet)
  if(ready)status(packet.count+'명 접속',true)
 }
@@ -3691,11 +3705,14 @@ function send(type,extra={}){
  else toast('방에 연결 중이에요')
 }
 function release(id){
+ if(shared?.running&&shared.owner===id)routeStudy({type:'study',kind:'pause',id:shared.id},id)
  for(const k of ['w','b'])if(state.game.seats[k]===id)state.game.seats[k]=null
 }
 function reconnect(){
  clearTimeout(deadline);clearTimeout(retry)
- ready=host=canReview=canPreview=false
+ if(shared?.running){shared.running=false;finish('일시 정지')}
+ clearStudyGesture()
+ ready=host=canReview=canPreview=studyCapable=false
  for(const x of previews.values())clearTimeout(x.timer)
  previews.clear();cancel()
  const old=peer;peer=null;old?.destroy();clients.clear()
@@ -3719,11 +3736,12 @@ function connect(guest){
      upstream=null
      clearTimeout(deadline);ready=host=true
      for(const k of ['w','b'])if(state.game.seats[k]!==me)state.game.seats[k]=null
-     broadcast();render();return
+     broadcast();render();studyOnline(true);return
    }
-   const c=upstream=p.connect(channel,{reliable:true,metadata:{id:me,preview:true,review:true}})
+   const c=upstream=p.connect(channel,{reliable:true,metadata:{id:me,preview:true,review:true,study:true}})
    c.on('data',msg=>{
      if(p!==peer)return
+     if(msg.type==='study'){applyStudy(msg);return}
      if(msg.type==='preview')return relayPreview(msg.id,msg.draft)
      if(msg.type==='review'){
        if(msg.mode!=='practice')return
@@ -3735,7 +3753,7 @@ function connect(guest){
      }
      if(msg.error)return toast('지금은 할 수 없는 동작이에요')
      ready=true;clearTimeout(deadline)
-     receive(msg)
+     receive(msg);studyOnline(!!msg.study)
    })
    c.on('close',()=>{if(peer===p)reconnect()})
    c.on('error',()=>{if(peer===p)reconnect()})
@@ -3743,8 +3761,8 @@ function connect(guest){
  p.on('connection',c=>{
    const id=c.metadata?.id
    if(p!==peer||!host||typeof id!=='string'||id===me||clients.has(id)){c.close();return}
-   c.on('open',()=>{if(p===peer){clients.set(id,c);broadcast()}})
-   c.on('data',a=>{if(p!==peer||clients.get(id)!==c)return;if(a?.type==='preview')relayPreview(id,a.draft);else processAction(a,id,c)})
+   c.on('open',()=>{if(p===peer){clients.set(id,c);broadcast();studySnapshot(c)}})
+   c.on('data',a=>{if(p!==peer||clients.get(id)!==c)return;if(a?.type==='study')routeStudy(a,id);else if(a?.type==='preview')relayPreview(id,a.draft);else processAction(a,id,c)})
    const drop=()=>{if(p===peer&&clients.get(id)===c){clients.delete(id);relayPreview(id,null);release(id);broadcast();render()}}
    c.on('close',drop);c.on('error',drop)
  })
@@ -3868,7 +3886,7 @@ if(localFile){
    location.hash=input
  }
 }
-$('invite').onclick=async()=>{if(localFile){prompt('친구에게 같은 HTML 파일과 이 방 코드를 보내세요',code);return}const url=new URL(location.href);url.search=mode==='game'?'game':'';try{await navigator.clipboard.writeText(url.href);toast('초대 링크를 복사했어요. 친구에게 보내세요.')}catch{prompt('초대 링크를 복사하세요',url.href)}}
+$('invite').onclick=async()=>{if(localFile){prompt('친구에게 같은 HTML 파일과 이 방 코드를 보내세요',code);return}const url=new URL(location.href);url.search=studyOpen?'analysis':mode==='game'?'game':'';try{await navigator.clipboard.writeText(url.href);toast('초대 링크를 복사했어요. 친구에게 보내세요.')}catch{prompt('초대 링크를 복사하세요',url.href)}}
 for(const id of ['move','draw'])$(id).onclick=()=>{draw=id==='draw';go(at)}
 colors.forEach((c,i)=>{
  const el=document.createElement('button');el.style.setProperty('--c',c);el.title=['주황','파랑','초록','빨강'][i]
@@ -3932,7 +3950,7 @@ board.onpointerup=e=>{
 
 
 
-// Private study never enters the shared PeerJS state.
+// Study data travels separately from both live boards.
 const study=$('study'),play=document.querySelector('main'),nav=play.querySelector('nav')
 let positions=[],step=0,reverse=false,studyOpen=false,job=null,done=0,depth=14
 function openStudy(){
@@ -3940,7 +3958,7 @@ function openStudy(){
  cancel()
  $('studySide').prepend(nav)
  play.hidden=true;study.hidden=false
- $('invite').hidden=true;$('net').hidden=true
+ $('analysis').classList.remove('available')
  for(const b of nav.children)b.classList.toggle('active',b.id==='analysis')
  inputPanel(!positions.length)
  showStep(step)
@@ -3955,6 +3973,7 @@ function leaveStudy(){
 $('analysis').onclick=openStudy
 function inputPanel(open){
  study.classList.toggle('importing',open)
+ $('studyTools').hidden=open
  $('importPanel').hidden=!open
  $('enginePanel').hidden=$('studyMoves').hidden=$('plotBox').hidden=open
  $('backStudy').hidden=!positions.length
@@ -3970,8 +3989,8 @@ $('pgnFile').onchange=async e=>{
 }
 $('newStudy').onclick=()=>inputPanel(true)
 $('backStudy').onclick=()=>{inputPanel(false);showStep(step)}
-function parseStudy(){
- const text=$('notation').value.replace(/^\uFEFF/,'').trim()
+function parseStudy(source=$('notation').value){
+ const text=source.replace(/^\uFEFF/,'').trim()
  if(!text)return inputError('PGN을 입력하거나 예시 기보를 선택해 주세요.')
  if(text.length>1000000|| (text.match(/^\[Event\s/gm)||[]).length>1)return inputError('한 경기의 PGN만 입력해 주세요.')
  const chess=new Chess()
@@ -3994,7 +4013,7 @@ function parseStudy(){
    capture()
    for(const m of moves){replay.move(m.san);capture(m)}
    const h=chess.getHeaders(),name=(k,d)=>h[k]&&h[k]!=='?'?h[k]:d
-   $('players').textContent=name('White','백')+'  vs  '+name('Black','흑')+'  ·  '+moves.length+'수'
+   list.title=name('White','백')+'  vs  '+name('Black','흑')+'  ·  '+moves.length+'수'
    return list
  }catch{return inputError('PGN을 읽을 수 없습니다. 수순과 시작 위치를 확인해 주세요.')}
 }
@@ -4021,7 +4040,7 @@ function setupScores(){
      $('scores').append(row)
    }
    const b=document.createElement('button')
-   b.textContent=f.san;b.onclick=()=>showStep(i)
+   b.textContent=f.san;b.onclick=()=>seekStudy(i)
    f.badge=document.createElement('small');f.badge.textContent='…'
    f.button=b;b.append(f.badge);row.append(b)
  })
@@ -4033,8 +4052,8 @@ function paintStudy(){
    const k=reverse?63-i:i,s=files[k%8]+(8-Math.floor(k/8))
    html+='<div class="cell '+((i+Math.floor(i/8))%2?'dark ':'')+([f.from,f.to].includes(s)?'last':'')+'">'+(i%8?'':'<b>'+s[1]+'</b>')+(i<56?'':'<i>'+s[0]+'</i>')+(f.board[s]?piece(f.board[s]):'')+'</div>'
  }
- if(f.best)html+='<svg viewBox="0 0 800 800">'+mark({from:f.best.slice(0,2),to:f.best.slice(2,4),color:2},reverse)+'</svg>'
- $('studyBoard').innerHTML=html
+ $('studyBoard').innerHTML=html+'<svg id="studyInk" viewBox="0 0 800 800"></svg>'
+ studyInk()
 }
 function showStep(n,scroll=true){
  step=Math.max(0,Math.min(n,positions.length-1))
@@ -4058,15 +4077,220 @@ function showStep(n,scroll=true){
  for(let i=0;i<done;i++){x=600*i/max;points+=' L'+x+' '+(40-37*Math.tanh(positions[i].score/250))}
  $('plot').innerHTML=(points?'<path fill="#e9f3e9" d="M0 80'+points+' L'+x+' 80Z"/>':'')+'<path d="M0 40H600" stroke="#8ba99d" stroke-dasharray="4 4"/><path d="M'+Math.max(2,Math.min(598,600*step/max))+' 0v80" stroke="#fa8837" stroke-width="4"/>'
 }
-$('plot').onclick=e=>{const b=$('plot').getBoundingClientRect();showStep(Math.round((e.clientX-b.left)/b.width*(positions.length-1)))}
-$('sFirst').onclick=()=>showStep(0);$('sEnd').onclick=()=>showStep(positions.length-1)
-$('sPrev').onclick=()=>showStep(step-1);$('sNext').onclick=()=>showStep(step+1)
+$('plot').onclick=e=>{const b=$('plot').getBoundingClientRect();seekStudy(Math.round((e.clientX-b.left)/b.width*(positions.length-1)))}
+$('sFirst').onclick=()=>seekStudy(0);$('sEnd').onclick=()=>seekStudy(positions.length-1)
+$('sPrev').onclick=()=>sendStudy('view',{delta:-1});$('sNext').onclick=()=>sendStudy('view',{delta:1})
 $('turnBoard').onclick=()=>{reverse=!reverse;paintStudy()}
 function studyKey(e){
  if(!$('importPanel').hidden||e.altKey||e.ctrlKey||e.metaKey)return
  const target={ArrowLeft:'sPrev',ArrowRight:'sNext',ArrowUp:'sFirst',ArrowDown:'sEnd'}[e.key]
- if(target){e.preventDefault();$(target).click()}
+ if(target){e.preventDefault();$(target).onclick()}
 }
+
+// Study packets are separate from game and practice snapshots. Only the
+// engine owner computes scores. The host orders navigation and drawings.
+let shared=null,studyCapable=false,waitingStudy=null
+const studyDrafts=new Map()
+const studyBoard=$('studyBoard')
+let stroke=null,pen=0
+function sendStudy(kind,data={}){
+ const a={type:'study',kind,id:shared?.id,...data}
+ if(host)return routeStudy(a,me)
+ if(ready&&studyCapable&&upstream?.open){upstream.send(a);return}
+ if(kind==='start'&&!ready){waitingStudy=a;toast('방에 연결되면 분석을 시작합니다');return}
+ if(kind!=='preview')toast(ready?'방장도 최신 버전으로 새로고침해 주세요':'방에 다시 연결 중입니다')
+}
+function studyOnline(supported){
+ studyCapable=supported
+ if(waitingStudy){
+   const queued=waitingStudy;waitingStudy=null
+   sendStudy('start',queued)
+ }
+}
+function studySnapshot(c){
+ if(!c.metadata?.study)return
+ if(!shared)return c.send({type:'study',kind:'empty'})
+ c.send({type:'study',kind:'snapshot',data:shared,at:step})
+}
+function routeStudy(a,author){
+ if(a.kind==='start'){
+   if(typeof a.pgn!=='string'||a.pgn.length>1000000||typeof a.title!=='string'||![10,14,18].includes(a.depth))return
+   const data={id:crypto.randomUUID(),owner:author,pgn:a.pgn,title:a.title.slice(0,180),depth:a.depth,marks:{},scores:[],running:true}
+   a={type:'study',kind:'snapshot',data,at:0}
+ }else{
+   if(!shared||a.id!==shared.id)return
+   if(a.kind==='view'){
+     const n=a.delta===1||a.delta===-1?step+a.delta:a.at
+     if(!Number.isInteger(n))return
+     a.at=Math.max(0,Math.min(positions.length-1,n))
+   }else if(a.kind==='preview'||a.kind==='mark'||a.kind==='clear'){
+     if(a.at!==step)return
+     if(a.kind!=='clear'&&!(a.kind==='preview'&&!a.from)&&
+       !(valid(a.from)&&valid(a.to)&&Number.isInteger(a.color)&&colors[a.color]))return
+     a.author=author
+   }else if(a.kind==='score'||a.kind==='pause'){
+     if(author!==shared.owner||!shared.running)return
+   }else if(a.kind==='resume'){
+     if(shared.running||done===positions.length)return
+     a.author=author
+   }else return
+ }
+ if(!applyStudy(a))return
+ for(const [id,c] of clients){
+   if(!c.open||!c.metadata?.study)continue
+   if(id===author&&['score','preview'].includes(a.kind))continue
+   c.send(a)
+ }
+}
+function storeScore(index,result){
+ const f=positions[index]
+ if(!f||!Number.isFinite(result?.score))return false
+ if(result.best&&!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(result.best))return false
+ if(!Array.isArray(result.pv)||!result.pv.every(s=>typeof s==='string'))return false
+ const {score,mate,best,pv,depth}=result
+ Object.assign(f,{score,mate,best,pv,depth})
+ shared.scores[index]={score,mate,best,pv,depth}
+ if(f.badge){
+   f.badge.textContent=labelScore(f)
+   f.badge.classList.toggle('loss',grade(index)>=100)
+ }
+ done=index+1
+ return true
+}
+function publishScore(){
+ const f=positions[done],index=done
+ const result={score:f.score,mate:f.mate||0,best:f.best||'',pv:f.pv||[],depth:f.depth||0}
+ if(!host)storeScore(index,result)
+ sendStudy('score',{index,result})
+ if(done===positions.length)shared.running=false
+}
+function applyStudy(a){
+ if(a.kind==='empty'){
+   if(shared){finish('중지');shared=null;positions=[];step=done=0;inputPanel(true);paintStudy()}
+   return true
+ }
+ if(a.kind==='snapshot'){
+   const data=a.data,list=parseStudy(data.pgn)
+   if(!list)return false
+   if(job)finish('중지')
+   clearStudyGesture()
+   shared=data;positions=list;done=0;depth=data.depth
+   $('players').textContent=data.title
+   $('pgnError').hidden=true
+   $('matches').hidden=true;$('progress').max=list.length;$('progress').value=0;$('critical').hidden=true
+   setupScores()
+   for(let i=0;i<data.scores.length;i++)storeScore(i,data.scores[i])
+   inputPanel(false);showStep(a.at);updateStudy()
+   if(done===positions.length)finish('분석 완료 · '+(done-1)+'수')
+   else if(!shared.running)finish('일시 정지')
+   else if(shared.owner===me)analyse()
+   else $('stopStudy').hidden=true
+   if(!studyOpen){$('analysis').classList.add('available');toast('공유 기보가 도착했어요. 분석 탭에서 확인하세요.')}
+   return true
+ }
+ if(!shared||a.id!==shared.id)return false
+ switch(a.kind){
+ case 'score':
+   if(a.index!==done||!storeScore(a.index,a.result))return false
+   if(shared.owner!==me){
+     updateStudy()
+     if(done===positions.length){shared.running=false;finish('분석 완료 · '+(done-1)+'수')}
+   }
+   break
+ case 'pause':
+   shared.running=false
+   finish(a.failed?'분석 실패':'일시 정지',a.failed)
+   break
+ case 'resume':
+   shared.owner=a.author;shared.running=true
+   if(shared.owner===me)analyse()
+   else{$('stopStudy').hidden=true;updateStudy()}
+   break
+ case 'view':
+   clearStudyGesture();showStep(a.at)
+   break
+ case 'preview':
+   if(a.at!==step)return false
+   if(a.author!==me){
+     clearTimeout(studyDrafts.get(a.author)?.timer)
+     studyDrafts.delete(a.author)
+     if(a.from)studyDrafts.set(a.author,{...a,timer:setTimeout(()=>{studyDrafts.delete(a.author);studyInk()},6000)})
+     studyInk()
+   }
+   break
+ case 'clear':
+ case 'mark':{
+   if(a.at!==step)return false
+   const list=shared.marks[step]||[]
+   const i=list.findIndex(m=>m.from===a.from&&m.to===a.to)
+   if(a.kind==='clear')list.length=0
+   else if(i>=0&&list[i].color===a.color)list.splice(i,1)
+   else if(i>=0||list.length<100)list[i<0?list.length:i]={from:a.from,to:a.to,color:a.color}
+   shared.marks[step]=list
+   studyInk();break
+ }
+ default:return false
+ }
+ return true
+}
+function seekStudy(at){sendStudy('view',{at})}
+function studyInk(){
+ const layer=$('studyInk')
+ if(!layer)return
+ const f=positions[step],marks=shared?.marks[step]||[]
+ let html=f?.best?mark({from:f.best.slice(0,2),to:f.best.slice(2,4),color:2},reverse):''
+ for(const m of [...marks,...studyDrafts.values(),stroke])if(m?.to)html+=mark(m,reverse)
+ layer.innerHTML=html
+}
+function clearStudyGesture(){
+ stroke=null
+ for(const m of studyDrafts.values())clearTimeout(m.timer)
+ studyDrafts.clear()
+}
+function studySquare(e){
+ const b=studyBoard.getBoundingClientRect()
+ const x=Math.floor(8*(e.clientX-b.left)/b.width),y=Math.floor(8*(e.clientY-b.top)/b.height)
+ if(x<0||x>=8||y<0||y>=8)return ''
+ return files[reverse?7-x:x]+(reverse?y+1:8-y)
+}
+function draftStudy(){
+ const m=stroke?.to?stroke:null
+ sendStudy('preview',{at:step,from:m?.from||'',to:m?.to||'',color:pen})
+ studyInk()
+}
+studyBoard.oncontextmenu=e=>e.preventDefault()
+studyBoard.onpointerdown=e=>{
+ if(!shared||stroke||!$('importPanel').hidden||![0,2].includes(e.button))return
+ const from=studySquare(e);if(!from)return
+ e.preventDefault();studyBoard.setPointerCapture(e.pointerId)
+ stroke={pointer:e.pointerId,from,to:from,color:pen}
+ draftStudy()
+}
+studyBoard.onpointermove=e=>{
+ if(stroke?.pointer!==e.pointerId)return
+ const to=studySquare(e)
+ if(to!==stroke.to){stroke.to=to;draftStudy()}
+}
+studyBoard.onpointercancel=studyBoard.onlostpointercapture=e=>{
+ if(stroke?.pointer===e.pointerId){stroke=null;draftStudy()}
+}
+studyBoard.onpointerup=e=>{
+ if(stroke?.pointer!==e.pointerId)return
+ const {from,color}=stroke,to=studySquare(e)
+ stroke=null;draftStudy()
+ if(to)sendStudy('mark',{at:step,from,to,color})
+}
+$('studyErase').onclick=()=>sendStudy('clear',{at:step})
+colors.forEach((color,i)=>{
+ const b=document.createElement('button')
+ b.style.setProperty('--color',color);b.title=['주황','파랑','초록','빨강'][i]
+ b.className='swatch';b.setAttribute('aria-pressed',i===0)
+ b.onclick=()=>{
+   pen=i
+   for(const x of $('pens').children)x.setAttribute('aria-pressed',x===b)
+ }
+ $('pens').append(b)
+})
 
 // Stockfish.js 19 Lite, single-thread build, GPLv3. Pinned external assets.
 async function engineAsset(ext,hash,signal){
@@ -4112,7 +4336,7 @@ function updateStudy(){
  if(worst){
    const f=positions[worst]
    $('critical').textContent='가장 큰 실수 후보 · '+f.number+(f.player==='w'?'. ':'... ')+f.san+' 보기'
-   $('critical').onclick=()=>showStep(worst)
+   $('critical').onclick=()=>seekStudy(worst)
  }
  $('progress').value=done
  $('runState').textContent='분석 중 '+done+' / '+positions.length
@@ -4127,7 +4351,7 @@ function pvLine(f,uci){
 }
 async function analyse(){
  const j=job={urls:[],controller:new AbortController()}
- function fail(){if(j===job)finish('분석 실패',true)}
+ function fail(){if(j===job){finish('분석 실패',true);sendStudy('pause',{failed:true})}}
  function watchdog(ms){clearTimeout(j.timer);j.timer=setTimeout(fail,ms)}
  $('stopStudy').hidden=false;$('stopStudy').textContent='중지'
  $('runState').textContent='엔진 로딩 중'
@@ -4141,16 +4365,8 @@ async function analyse(){
    const w=j.worker=new Worker(j.urls[0]+'#'+encodeURIComponent(j.urls[1]))
    const post=s=>w.postMessage(s)
    let info=null
-   function complete(){
-     const f=positions[done]
-     if(f.badge){
-       f.badge.textContent=labelScore(f)
-       f.badge.classList.toggle('loss',grade(done)>=100)
-     }
-     done++
-   }
    function next(){
-     while(done<positions.length&&positions[done].terminal)complete()
+     while(done<positions.length&&positions[done].terminal)publishScore()
      updateStudy()
      if(done===positions.length)return finish('분석 완료 · '+(done-1)+'수')
      info=null
@@ -4176,24 +4392,23 @@ async function analyse(){
        f.mate=info.type==='mate'?sign*info.n:0
        f.score=f.mate?Math.sign(f.mate)*(10000-Math.abs(f.mate)):sign*info.n
        f.pv=pvLine(f,f.best===info.moves[0]?info.moves:[f.best])
-       complete();next()
+       publishScore();next()
      }
    }
    post('uci')
  }catch{fail()}
 }
-$('stopStudy').onclick=()=>job?finish('일시 정지 · '+done+'/'+positions.length):analyse()
+$('stopStudy').onclick=()=>sendStudy(job?'pause':'resume')
 $('run').onclick=()=>{
  const list=parseStudy()
  if(!list)return
- if(job)finish('중지')
- $('pgnError').hidden=true
- positions=list;done=0;depth=+$('level').value;reverse=false
- $('matches').hidden=true;$('progress').max=list.length;$('progress').value=0;$('critical').hidden=true
- setupScores();inputPanel(false);showStep(0);analyse()
+ const header='[SetUp "1"]\n[FEN "' +list[0].fen+'"]\n\n'
+ const moves=list.slice(1).map((f,i)=>(f.player==='w'?f.number+'. ':!i?f.number+'... ':'')+f.san)
+ sendStudy('start',{pgn:header+moves.join(' ')+' *',title:list.title,depth:+$('level').value})
 }
-
-render();connect(false)
+render()
+if(location.search==='?analysis')openStudy()
+connect(false)
 
 })()
 </script>
